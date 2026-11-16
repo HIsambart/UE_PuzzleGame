@@ -2,9 +2,17 @@
 
 #pragma once
 
+#include "GameFramework/SpringArmComponent.h"
+#include "Camera/CameraComponent.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "PlayerCharacter.generated.h"
+
+class USpringArmComponent;
+class UCameraComponent;
+class UInputMappingContext;
+class UInputAction;
+class FInputActionValue;
 
 UCLASS()
 class UE_PUZZLEGAME_API APlayerCharacter : public ACharacter
@@ -22,6 +30,13 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Camera")
 	UCameraComponent* Camera;
+	
+	// INPUT
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "PlayerCharacter|Input", meta=(AllowPrivateAccess="true"))
+	UInputMappingContext* DefaultMappingContext;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Camera")
+	UInputAction* MoveAction;
 
 public:	
 	virtual void Tick(float DeltaTime) override;
@@ -29,5 +44,5 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 private:
-	
+	void Move(const FInputActionValue& Value);
 };
