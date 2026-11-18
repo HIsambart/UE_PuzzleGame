@@ -17,17 +17,7 @@ ACrate::ACrate()
 void ACrate::BeginPlay()
 {
 	Super::BeginPlay();
-
-	if (Test)
-	{
-		USceneComponent* TargetComp = Test->GetRootComponent();
-
-		if (TargetComp)
-		{
-			Grab_Implementation(this, TargetComp);
-			Throw_Implementation(this, FVector::ForwardVector * 500);
-		}
-	}
+	
 }
 
 // Called every frame
@@ -51,7 +41,6 @@ void ACrate::Throw_Implementation(AActor* InteractingActor, FVector Direction)
 {
 	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 
-	SetActorLocation(FVector::UpVector * 500);
 	CrateMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	CrateMesh->SetSimulatePhysics(true);
 	CrateMesh->AddImpulse(Direction, NAME_None, true);
