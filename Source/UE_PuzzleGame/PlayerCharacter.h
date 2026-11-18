@@ -36,8 +36,26 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "PlayerCharacter|Input", meta=(AllowPrivateAccess="true"))
 	UInputMappingContext* DefaultMappingContext;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Input")
-	TObjectPtr<UInputAction> MoveAction = nullptr;
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
+	TObjectPtr<UInputAction> IaMove = nullptr;
+	
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
+	TObjectPtr<UInputAction> IaRun = nullptr;
+	
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
+	TObjectPtr<UInputAction> IaJump = nullptr;
+	
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
+	TObjectPtr<UInputAction> IaInteract = nullptr;
+	
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
+	TObjectPtr<UInputAction> IaGrab = nullptr;
+	
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
+	TObjectPtr<UInputAction> IaAim = nullptr;
+	
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
+	TObjectPtr<UInputAction> IaLook = nullptr;
 
 public:	
 	virtual void Tick(float DeltaTime) override;
@@ -46,4 +64,14 @@ public:
 	
 private:
 	void Move(const FInputActionValue& Value);
+	void Run(const FInputActionValue& Value);
+	void Jump(const FInputActionValue& Value);
+	void Interact(const FInputActionValue& Value);
+	void Grab(const FInputActionValue& Value);
+	void Throw(const FInputActionValue& Value);
+	void Aim(const FInputActionValue& Value);
+	void Look(const FInputActionValue& value);
+	
+	bool bIsAiming;
+	bool bIsRunning;
 };
