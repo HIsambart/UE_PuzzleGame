@@ -9,6 +9,14 @@ ADoor::ADoor()
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 	
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SetRootComponent(Root);
+	
+	Hinge = CreateDefaultSubobject<USceneComponent>(TEXT("Hinge"));
+	Hinge->SetupAttachment(Root);
+	
+	DoorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DoorMesh"));
+	DoorMesh->SetupAttachment(Hinge);
 }
 
 // Called when the game starts or when spawned

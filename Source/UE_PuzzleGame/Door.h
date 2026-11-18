@@ -27,11 +27,21 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
-private:
+	
+	UPROPERTY(EditAnywhere, Category = "Door")
 	bool bIsOpen = false;
+	UPROPERTY(EditAnywhere, Category = "Door")
 	float OpenAngle = 90.f;
+	UPROPERTY(EditAnywhere, Category = "Door")
 	float OpenSpeed = 3.f;
+	UPROPERTY(VisibleAnywhere, Category = "Door")
 	float CurrentYaw = 0.f;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<USceneComponent> Root;
+	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<USceneComponent> Hinge;
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<UStaticMeshComponent> DoorMesh;
+	
 };
