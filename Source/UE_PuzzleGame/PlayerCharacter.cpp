@@ -1,11 +1,8 @@
-
 #include "Camera/CameraComponent.h"
 #include "Engine/LocalPlayer.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "PlayerCharacter.h"
 #include "EnhancedInputComponent.h"
-#include "InputActionValue.h"
 
 APlayerCharacter::APlayerCharacter()
 {
@@ -45,16 +42,19 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 void APlayerCharacter::Move(const FInputActionValue& Value)
 {
-	const FVector2D MoveVector = Value.Get<FVector2D>();
+	//UE_LOGFMT(LogTemp, Warning, "{value}", value.Get<FVector2D>().ToString());
+	const FVector2D Move = Value.Get<FVector2D>();
+
 	if (Controller)
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Yellow, " Move");
 		const FRotator YawRotation(0.f, Controller->GetControlRotation().Yaw,0.f);
 		
-		const FVector Forward =FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
-		const FVector Right =FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+		const FVector Forward = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+		const FVector Right = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 		
-		AddMovementInput(Forward, MoveVector.X);
-		AddMovementInput(Right, MoveVector.Y);
+		AddMovementInput(Forward, Move.X);
+		AddMovementInput(Right, Move.Y);
 	}
 }
 

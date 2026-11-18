@@ -6,13 +6,14 @@
 #include "Camera/CameraComponent.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "InputActionValue.h"
 #include "PlayerCharacter.generated.h"
+
 
 class USpringArmComponent;
 class UCameraComponent;
 class UInputMappingContext;
 class UInputAction;
-class FInputActionValue;
 
 UCLASS()
 class UE_PUZZLEGAME_API APlayerCharacter : public ACharacter
@@ -35,8 +36,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "PlayerCharacter|Input", meta=(AllowPrivateAccess="true"))
 	UInputMappingContext* DefaultMappingContext;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Camera")
-	UInputAction* MoveAction;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Input")
+	TObjectPtr<UInputAction> MoveAction = nullptr;
 
 public:	
 	virtual void Tick(float DeltaTime) override;
