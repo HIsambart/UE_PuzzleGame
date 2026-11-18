@@ -20,15 +20,18 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	
 	// IGrabbable
-	virtual void Grab_Implementation(AActor* InteractingActor, UObject* TransformTarget) override;
-	virtual void Throw_Implementation(AActor* InteractingActor) override;
+	virtual void Grab_Implementation(AActor* InteractingActor, USceneComponent* ParentTarget) override;
+	virtual void Throw_Implementation(AActor* InteractingActor, FVector Direction) override;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
-	UPROPERTY(VisibleAnywhere, Category = "Crate")
-	TObjectPtr<USceneComponent> Root;
+	UPROPERTY(EditAnywhere, Category = "Crate")
+	TObjectPtr<AActor> Test;
+	
+	// UPROPERTY(VisibleAnywhere, Category = "Crate")
+	// TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere, Category = "Crate")
 	TObjectPtr<UStaticMeshComponent> CrateMesh;
 };
