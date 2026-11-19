@@ -46,7 +46,7 @@ void APressurePlate::Tick(float DeltaTime)
 	
 	if (ActivatableTarget)
 	{
-		IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget);		
+		IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget);
 		FColor LineColor = FColor::Green;
 		
 		FVector StartLocation = GetActorLocation() + FVector::UpVector * 10;
