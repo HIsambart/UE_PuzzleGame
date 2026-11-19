@@ -31,4 +31,6 @@ public:
 	void Invert(AActor* InteractingActor);
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Activatable")
 	bool GetState();
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Activatable")
+	USceneComponent* GetAttachment();
 };

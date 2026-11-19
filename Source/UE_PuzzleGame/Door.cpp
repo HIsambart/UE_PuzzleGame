@@ -61,3 +61,8 @@ bool ADoor::GetState_Implementation()
 {
 	return bIsOpen;
 }
+
+USceneComponent* ADoor::GetAttachment_Implementation()
+{
+	return Hinge;
+}

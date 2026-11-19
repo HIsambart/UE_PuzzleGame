@@ -3,6 +3,7 @@
 
 #include "Buzzer.h"
 #include "Activatable.h"
+#include "CableComponent.h"
 
 // Sets default values
 ABuzzer::ABuzzer()
@@ -15,6 +16,9 @@ ABuzzer::ABuzzer()
 	
 	BuzzerMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BuzzerMesh"));
 	BuzzerMesh->SetupAttachment(Root);
+	
+	CableComp = CreateDefaultSubobject<UCableComponent>(TEXT("CableComp"));
+	CableComp->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -32,11 +36,15 @@ void ABuzzer::Tick(float DeltaTime)
 	if (ActivatableTarget)
 	{
 		IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget);
+		AttachCableEndToActor(ActivatableTarget, 
+			ActivatableInterface->GetAttachment_Implementation()->GetFName());
+		
+		
 		FColor LineColor = FColor::Green;
 		
 		FVector StartLocation = GetActorLocation();
 		FVector EndLocation = ActivatableTarget->GetActorLocation();
-	
+		
 		if (!ActivatableInterface->GetState_Implementation())
 		{
 			LineColor = FColor::Red;
@@ -53,5 +61,12 @@ void ABuzzer::Interact_Implementation(AActor* InteractingActor)
 	{
 		ActivatableInterface->Invert_Implementation(InteractingActor);
 	}
+}
+
+void ABuzzer::AttachCableEndToActor(AActor* TargetActor, FName ComponentName)
+{
+	if (!CableComp || !TargetActor) return;
+
+	CableComp->SetAttachEndTo(TargetActor, ComponentName);
 }
 
