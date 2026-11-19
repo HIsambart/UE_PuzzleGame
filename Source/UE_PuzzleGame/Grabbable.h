@@ -23,7 +23,7 @@ class UE_PUZZLEGAME_API IGrabbable
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Grabbable")
-	void Grab(AActor* InteractingActor, USceneComponent* ParentTarget);
+	void Grab(AActor* InteractingActor, USkeletalMeshComponent* ParentTarget, FName BoneName);
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Grabbable")
 	void Throw(AActor* InteractingActor, FVector Direction);
 };

@@ -4,6 +4,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Grabbable.h"
 #include "Interactable.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -19,6 +20,9 @@ APlayerCharacter::APlayerCharacter()
 	// Instanciation de la Camera 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(SpringArm);
+	
+	GrabPosition = CreateDefaultSubobject<USceneComponent>(TEXT("GrabPosition"));
+	GrabPosition->SetupAttachment(RootComponent);
 	
 	// CollisionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionSphere"));
 	// CollisionSphere->SetupAttachment(RootComponent);
@@ -110,15 +114,38 @@ void APlayerCharacter::Interact(const FInputActionValue& Value)
 void APlayerCharacter::Grab(const FInputActionValue& Value)
 {
 	if (!bIsAiming) return;
-	
+	if (bHaveGrabbableObject)
+	{
+		Throw();
+		return;
+	}
 	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, "Grab");
 	FHitResult hit;
 	TraceFromCamera(1000,hit);
 	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, hit.Location.ToString());
+	
+	AActor* HitActor = hit.GetActor();
+	if (IGrabbable* Grabbable = Cast<IGrabbable>(HitActor) )
+	{
+		// Vérifie que le bone (ou socket) existe sur le SkeletalMeshComponent
+		if (GetMesh()->GetBoneIndex("hand_r"))
+		{
+			Grabbable->Grab_Implementation(HitActor, GetMesh(), FName(TEXT("hand_r")));
+			
+			GrabTarget = HitActor;
+			bHaveGrabbableObject = true;
+		}		
+	}	
 }
 
-void APlayerCharacter::Throw(const FInputActionValue& Value)
+void APlayerCharacter::Throw()
 {
+	if (!GrabTarget) return;
+	if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
+	{
+		Grabbable->Throw_Implementation(GrabTarget, Camera->GetForwardVector() * ThrowForce);
+		bHaveGrabbableObject = false;
+	}
 	
 }
 

@@ -20,7 +20,7 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	
 	// IGrabbable
-	virtual void Grab_Implementation(AActor* InteractingActor, USceneComponent* ParentTarget) override;
+	virtual void Grab_Implementation(AActor* InteractingActor, USkeletalMeshComponent* ParentTarget, FName BoneName) override;
 	virtual void Throw_Implementation(AActor* InteractingActor, FVector Direction) override;
 
 protected:

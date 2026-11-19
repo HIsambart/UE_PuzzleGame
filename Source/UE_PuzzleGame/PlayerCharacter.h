@@ -65,14 +65,16 @@ public:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collision")
 	TObjectPtr<USphereComponent> CollisionSphere;
-
+	
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|Throw")
+	float ThrowForce = 20.f;
 private:
 	void Move(const FInputActionValue& Value);
 	void Run(const FInputActionValue& Value);
 	void Jump(const FInputActionValue& Value);
 	void Interact(const FInputActionValue& Value);
 	void Grab(const FInputActionValue& Value);
-	void Throw(const FInputActionValue& Value);
+	void Throw();
 	void Aim(const FInputActionValue& Value);
 	void Look(const FInputActionValue& value);
 	
@@ -91,6 +93,10 @@ private:
 	
 	bool bIsAiming = false;
 	bool bIsRunning;
+	bool bHaveGrabbableObject;
+	
+	TObjectPtr<USceneComponent> GrabPosition;
+	TObjectPtr<AActor> GrabTarget;
 	
 	TArray<AActor*> ActorInRange;
 };

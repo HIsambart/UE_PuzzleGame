@@ -27,14 +27,18 @@ void ACrate::Tick(float DeltaTime)
 	
 }
 
-void ACrate::Grab_Implementation(AActor* InteractingActor, USceneComponent* ParentTarget)
+void ACrate::Grab_Implementation(AActor* InteractingActor, USkeletalMeshComponent* ParentTarget, FName BoneName)
 {
 	if (!ParentTarget) return;
 
 	CrateMesh->SetSimulatePhysics(false);
 	CrateMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
-	AttachToComponent(ParentTarget, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	AttachToComponent(
+		ParentTarget,
+		FAttachmentTransformRules::SnapToTargetNotIncludingScale,
+		BoneName
+	);
 }
 
 void ACrate::Throw_Implementation(AActor* InteractingActor, FVector Direction)
