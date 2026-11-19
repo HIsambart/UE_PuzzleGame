@@ -7,6 +7,7 @@
 #include "GameFramework/Actor.h"
 #include "Buzzer.generated.h"
 
+class UCableComponent;
 class IActivatable;
 
 UCLASS()
@@ -35,4 +36,10 @@ protected:
 	TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere, Category = "Buzzer")
 	TObjectPtr<UStaticMeshComponent> BuzzerMesh;
+	UPROPERTY(VisibleAnywhere, Category = "Buzzer")
+    TObjectPtr<UCableComponent> CableComp;
+	
+private:
+	void AttachCableEndToActor(AActor* TargetActor, FName ComponentName);
+
 };

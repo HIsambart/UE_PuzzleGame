@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Buzzer.h"
 #include "UObject/Interface.h"
 #include "Activatable.generated.h"
 
@@ -29,4 +28,8 @@ public:
 	void Disable(AActor* InteractingActor);
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Activatable")
 	void Invert(AActor* InteractingActor);
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Activatable")
+	bool GetState();
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Activatable")
+	USceneComponent* GetAttachment();
 };

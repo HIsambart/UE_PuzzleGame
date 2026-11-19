@@ -6,14 +6,11 @@
 // Sets default values
 ACrate::ACrate()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-	
-	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	SetRootComponent(Root);
-	
-	CrateMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CrateMesh"));
-	CrateMesh->SetupAttachment(Root);
+
+	CrateMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RootCrateMesh"));
+	SetRootComponent(CrateMesh);
+	CrateMesh->SetSimulatePhysics(true);
 }
 
 // Called when the game starts or when spawned
@@ -27,15 +24,24 @@ void ACrate::BeginPlay()
 void ACrate::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-}
-
-void ACrate::Grab_Implementation(AActor* InteractingActor, UObject* TransformTarget)
-{
 	
 }
 
-void ACrate::Throw_Implementation(AActor* InteractingActor)
+void ACrate::Grab_Implementation(AActor* InteractingActor, USceneComponent* ParentTarget)
 {
-	
+	if (!ParentTarget) return;
+
+	CrateMesh->SetSimulatePhysics(false);
+	CrateMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	AttachToComponent(ParentTarget, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+}
+
+void ACrate::Throw_Implementation(AActor* InteractingActor, FVector Direction)
+{
+	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+
+	CrateMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	CrateMesh->SetSimulatePhysics(true);
+	CrateMesh->AddImpulse(Direction, NAME_None, true);
 }

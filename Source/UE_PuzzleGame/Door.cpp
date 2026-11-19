@@ -3,6 +3,7 @@
 
 #include "Door.h"
 
+
 // Sets default values
 ADoor::ADoor()
 {
@@ -17,6 +18,9 @@ ADoor::ADoor()
 	
 	DoorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DoorMesh"));
 	DoorMesh->SetupAttachment(Hinge);
+	
+	Attachment = CreateDefaultSubobject<USceneComponent>(TEXT("Attachment"));
+	Attachment->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -54,4 +58,14 @@ void ADoor::Disable_Implementation(AActor* InteractingActor)
 void ADoor::Invert_Implementation(AActor* InteractingActor)
 {
 	bIsOpen = !bIsOpen;
+}
+
+bool ADoor::GetState_Implementation()
+{
+	return bIsOpen;
+}
+
+USceneComponent* ADoor::GetAttachment_Implementation()
+{
+	return Attachment;
 }

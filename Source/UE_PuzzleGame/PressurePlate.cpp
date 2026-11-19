@@ -1,0 +1,125 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "PressurePlate.h"
+#include "Activatable.h"
+#include "Components/BoxComponent.h"
+
+
+namespace
+{
+	// De combien la plaque s'enfonce, en cm
+	constexpr float PressDepth = 3.0f;
+}
+
+// Sets default values
+APressurePlate::APressurePlate()
+{
+ 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+	
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SetRootComponent(Root);
+	
+	PlateMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlateMesh"));
+	PlateMesh->SetupAttachment(Root);
+	
+	Trigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Trigger"));
+	Trigger->SetupAttachment(Root);
+	Trigger->SetBoxExtent(FVector(50.f, 50.f, 20.f));
+	Trigger->SetRelativeLocation(FVector(0.f, 0.f, 20.f));
+	Trigger->SetCollisionProfileName(TEXT("Trigger"));
+}
+
+// Called when the game starts or when spawned
+void APressurePlate::BeginPlay()
+{
+	Super::BeginPlay();
+	Trigger->OnComponentBeginOverlap.AddDynamic(this, &APressurePlate::OnTriggerBeginOverlap);
+	Trigger->OnComponentEndOverlap.AddDynamic(this, &APressurePlate::OnTriggerEndOverlap);
+}
+
+// Called every frame
+void APressurePlate::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	
+	if (ActivatableTarget)
+	{
+		IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget);
+		FColor LineColor = FColor::Green;
+		
+		FVector StartLocation = GetActorLocation() + FVector::UpVector * 10;
+		FVector EndLocation = ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation() + FVector::UpVector * 10;
+		
+		if (!ActivatableInterface->GetState_Implementation())
+		{
+			LineColor = FColor::Red;
+		}
+		
+		DrawDebugLine(GetWorld(), StartLocation, EndLocation, LineColor, 
+			false, -1.0, 0, 3.0f);
+	}
+}
+
+void APressurePlate::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	UpdatePressure();
+}
+
+void APressurePlate::OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	UpdatePressure();
+}
+
+float APressurePlate::ComputeMassOnPlate() const
+{
+	TArray<UPrimitiveComponent*> Overlapping;
+	Trigger->GetOverlappingComponents(Overlapping);
+	float TotalMass = 0.f;
+	
+	for (const UPrimitiveComponent* Component : Overlapping)
+	{
+		if (Component && Component->IsSimulatingPhysics())
+		{
+			TotalMass += Component->GetMass();
+		}
+	}
+	
+	return TotalMass;
+}
+
+void APressurePlate::UpdatePressure()
+{
+	CurrentMassKg = ComputeMassOnPlate();
+	const bool bShouldBePressed = CurrentMassKg >= RequiredMassKg;
+	
+	if (bShouldBePressed == bIsPressed)
+	{
+		return;
+	}
+	
+	bIsPressed = bShouldBePressed;
+	PlateMesh->SetRelativeLocation(FVector(0.f, 0.f, bIsPressed ? - PressDepth : 0.f));
+	
+	if (ActivatableTarget)
+	{
+		if (bIsPressed)
+		{
+			if (IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget))
+			{
+				ActivatableInterface->Activate_Implementation(this);
+			}
+		}
+		else
+		{
+			if (IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget))
+			{
+				ActivatableInterface->Disable_Implementation(this);
+			}
+		}
+	}
+}
+

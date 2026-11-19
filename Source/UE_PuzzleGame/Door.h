@@ -23,6 +23,8 @@ public:
 	virtual void Activate_Implementation(AActor* InteractingActor) override;
 	virtual void Disable_Implementation(AActor* InteractingActor) override;
 	virtual void Invert_Implementation(AActor* InteractingActor) override;
+	virtual bool GetState_Implementation() override;
+	virtual USceneComponent* GetAttachment_Implementation() override;
 
 protected:
 	// Called when the game starts or when spawned
@@ -43,5 +45,7 @@ protected:
 	TObjectPtr<USceneComponent> Hinge;
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<UStaticMeshComponent> DoorMesh;
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<USceneComponent> Attachment;
 	
 };
