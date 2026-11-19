@@ -113,12 +113,13 @@ void APlayerCharacter::Interact(const FInputActionValue& Value)
 
 void APlayerCharacter::Grab(const FInputActionValue& Value)
 {
-	if (!bIsAiming) return;
+	
 	if (bHaveGrabbableObject)
 	{
 		Throw();
 		return;
 	}
+	if (!bIsAiming) return;
 	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, "Grab");
 	FHitResult hit;
 	TraceFromCamera(1000,hit);
@@ -141,9 +142,13 @@ void APlayerCharacter::Grab(const FInputActionValue& Value)
 void APlayerCharacter::Throw()
 {
 	if (!GrabTarget) return;
+	
+	float ThrowStrengh = 0.f;
+	if (bIsAiming){ ThrowStrengh = ThrowForce;}
+	
 	if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
 	{
-		Grabbable->Throw_Implementation(GrabTarget, Camera->GetForwardVector() * ThrowForce);
+		Grabbable->Throw_Implementation(GrabTarget, Camera->GetForwardVector() * ThrowStrengh);
 		bHaveGrabbableObject = false;
 	}
 	
