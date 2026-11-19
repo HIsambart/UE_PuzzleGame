@@ -2,7 +2,6 @@
 
 
 #include "PressurePlate.h"
-
 #include "Activatable.h"
 #include "Components/BoxComponent.h"
 
@@ -10,7 +9,7 @@
 namespace
 {
 	// De combien la plaque s'enfonce, en cm
-	constexpr float PressDepth = 2.5f;
+	constexpr float PressDepth = 3.0f;
 }
 
 // Sets default values

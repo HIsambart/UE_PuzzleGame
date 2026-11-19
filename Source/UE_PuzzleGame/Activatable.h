@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Buzzer.h"
 #include "UObject/Interface.h"
 #include "Activatable.generated.h"
 
