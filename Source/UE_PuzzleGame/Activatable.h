@@ -29,4 +29,6 @@ public:
 	void Disable(AActor* InteractingActor);
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Activatable")
 	void Invert(AActor* InteractingActor);
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Activatable")
+	bool GetState();
 };

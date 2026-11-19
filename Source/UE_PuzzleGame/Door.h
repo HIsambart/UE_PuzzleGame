@@ -23,6 +23,7 @@ public:
 	virtual void Activate_Implementation(AActor* InteractingActor) override;
 	virtual void Disable_Implementation(AActor* InteractingActor) override;
 	virtual void Invert_Implementation(AActor* InteractingActor) override;
+	virtual bool GetState_Implementation() override;
 
 protected:
 	// Called when the game starts or when spawned

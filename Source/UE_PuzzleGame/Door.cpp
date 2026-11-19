@@ -56,3 +56,8 @@ void ADoor::Invert_Implementation(AActor* InteractingActor)
 {
 	bIsOpen = !bIsOpen;
 }
+
+bool ADoor::GetState_Implementation()
+{
+	return bIsOpen;
+}
