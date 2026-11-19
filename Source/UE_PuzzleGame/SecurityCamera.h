@@ -32,18 +32,33 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
-	UPROPERTY(EditAnywhere, Category = "SecurityCamera")
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
+	bool bIsMoving = true;
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
+	float MinAngle = -45.f;
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
+	float MaxAngle = 45.f;
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
+	float RotationSpeed = 10.f;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Movement")
+	bool bMoveRight = true;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Movement")
+	float CurrentYaw = 0.f;
+	
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Detection")
 	bool bIsDisabled = false;
-	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Detection")
 	TObjectPtr<ACharacter> CharacterTarget;
-	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Detection")
 	bool bIsCharacterDetected = false;
 	
-	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
 	TObjectPtr<USceneComponent> Root;
-	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
+	TObjectPtr<USceneComponent> Hinge;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
 	TObjectPtr<UStaticMeshComponent> SecurityCameraMesh;
-	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
 	TObjectPtr<UBoxComponent> Trigger;
 
 private:

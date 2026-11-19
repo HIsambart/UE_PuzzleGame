@@ -15,11 +15,14 @@ ASecurityCamera::ASecurityCamera()
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);
 	
+	Hinge = CreateDefaultSubobject<USceneComponent>(TEXT("Hinge"));
+	Hinge->SetupAttachment(Root);
+	
 	SecurityCameraMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlateMesh"));
-	SecurityCameraMesh->SetupAttachment(Root);
+	SecurityCameraMesh->SetupAttachment(Hinge);
 	
 	Trigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Trigger"));
-	Trigger->SetupAttachment(Root);
+	Trigger->SetupAttachment(Hinge);
 	Trigger->SetBoxExtent(FVector(50.f, 50.f, 50.f));
 	Trigger->SetRelativeLocation(FVector(25.f, 0.f, 0.f));
 	Trigger->SetCollisionProfileName(TEXT("Trigger"));
@@ -38,6 +41,24 @@ void ASecurityCamera::BeginPlay()
 void ASecurityCamera::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (bIsMoving)
+	{
+		// Rapproche CurrentYaw de sa cible un peu plus à chaque frame
+		const float TargetYaw = bMoveRight ? MinAngle : MaxAngle;
+	
+		// Interpolation de rotation avec un smooth à l'arrêt
+		CurrentYaw = FMath::FInterpConstantTo(CurrentYaw, TargetYaw, DeltaTime, RotationSpeed);
+	
+		// FRotator(Pitch, Yaw, Roll) : on tourne autour de Z
+		Hinge->SetRelativeRotation(FRotator(0.f, CurrentYaw, 0.f));
+
+		if (FMath::IsNearlyEqual(CurrentYaw, TargetYaw, 0.05f))
+		{
+			CurrentYaw = TargetYaw;
+			bMoveRight = !bMoveRight;
+		}
+	}
 	
 	if (CharacterTarget && !bIsDisabled)
 	{
