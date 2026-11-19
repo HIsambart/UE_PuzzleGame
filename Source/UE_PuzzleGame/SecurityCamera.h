@@ -3,24 +3,60 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Activatable.h"
 #include "GameFramework/Actor.h"
 #include "SecurityCamera.generated.h"
 
+class UBoxComponent;
+
 UCLASS()
-class UE_PUZZLEGAME_API ASecurityCamera : public AActor
+class UE_PUZZLEGAME_API ASecurityCamera : public AActor, public IActivatable
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
 	ASecurityCamera();
+	
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
+	
+	// IActivatable
+	virtual void Activate_Implementation(AActor* InteractingActor) override;
+	virtual void Disable_Implementation(AActor* InteractingActor) override;
+	virtual void Invert_Implementation(AActor* InteractingActor) override;
+	virtual bool GetState_Implementation() override;
+	virtual USceneComponent* GetAttachment_Implementation() override;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera")
+	bool bIsDisabled = false;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	TObjectPtr<ACharacter> CharacterTarget;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	bool bIsCharacterDetected = false;
+	
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	TObjectPtr<USceneComponent> Root;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	TObjectPtr<UStaticMeshComponent> SecurityCameraMesh;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera")
+	TObjectPtr<UBoxComponent> Trigger;
 
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+private:
+	UFUNCTION()
+	void OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, 
+	const FHitResult& SweepResult);
+	
+	UFUNCTION()
+	void OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+	
+	// void UpdatePressure();
+	// float ComputeMassOnPlate() const;
 
 };
