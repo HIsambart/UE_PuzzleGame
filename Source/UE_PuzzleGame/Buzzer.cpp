@@ -60,7 +60,7 @@ void ABuzzer::Interact_Implementation(AActor* InteractingActor)
 {
 	if (IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget))
 	{
-		ActivatableInterface->Invert_Implementation(InteractingActor);
+		ActivatableInterface->Invert_Implementation(this);
 	}
 }
 
