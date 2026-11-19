@@ -4,6 +4,7 @@
 #include "PlayerCharacter.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Interactable.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 APlayerCharacter::APlayerCharacter()
@@ -18,6 +19,13 @@ APlayerCharacter::APlayerCharacter()
 	// Instanciation de la Camera 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(SpringArm);
+	
+	// CollisionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionSphere"));
+	// CollisionSphere->SetupAttachment(RootComponent);
+	// CollisionSphere->SetSphereRadius(125);
+	
+	// CollisionSphere->OnComponentBeginOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerBeginOverlap);
+	// CollisionSphere->OnComponentEndOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerEndOverlap);
 }
 
 void APlayerCharacter::BeginPlay()
@@ -95,11 +103,18 @@ void APlayerCharacter::Jump(const FInputActionValue& Value)
 void APlayerCharacter::Interact(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(4, 1.0f, FColor::Yellow, "Interact");
+	FHitResult Hit;
+	TraceFromCamera(5,Hit);
 }
 
 void APlayerCharacter::Grab(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(5, 1.0f, FColor::Yellow, "Grab");
+	if (!bIsAiming) return;
+	
+	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, "Grab");
+	FHitResult hit;
+	TraceFromCamera(1000,hit);
+	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, hit.Location.ToString());
 }
 
 void APlayerCharacter::Throw(const FInputActionValue& Value)
@@ -109,7 +124,18 @@ void APlayerCharacter::Throw(const FInputActionValue& Value)
 
 void APlayerCharacter::Aim(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(6, 1.0f, FColor::Yellow, "Aim");
+	if (!bIsAiming)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, "Aim");
+		bIsAiming = true;
+		Camera->SetRelativeLocation(FVector(150.0f, 90.0f, 120.0f));
+	}
+	else
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, "StopAim");
+		bIsAiming = false;
+		Camera->SetRelativeLocation(FVector(0.0f, 0.0f, 0.0f));
+	}
 }
 
 void APlayerCharacter::Look(const FInputActionValue& value)
@@ -122,4 +148,43 @@ void APlayerCharacter::Look(const FInputActionValue& value)
 		AddControllerPitchInput(-LookAxisVector.Y);
 	}
 }
+
+bool APlayerCharacter::TraceFromCamera(float Range, FHitResult& OutHit)
+{
+	if (!Camera || !SpringArm)
+	{
+		return false;
+	}
+	
+	const FVector Start = Camera->GetComponentLocation();
+	const float TraceLength = SpringArm->TargetArmLength + Range;
+	const FVector End = Start + Camera->GetForwardVector() * TraceLength;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+	
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(OutHit, Start,End, ECC_Visibility, Params);
+	DrawDebugLine(GetWorld(), Start, End, bHit ? FColor::Green :FColor::Red, false, 1.f);
+	return bHit;
+}
+
+
+void APlayerCharacter::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp, 
+	AActor* OtherActor, UPrimitiveComponent* OtherComp, 
+	int32 OtherBodyIndex, bool bFromSweep, 
+	const FHitResult& SweepResult)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Orange, "EnterCollsion");
+
+	if (OtherActor->Implements<UInteractable>())
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Orange, "Collide With interactor");
+	}
+}
+
+// void OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp,
+// 		AActor* OtherActor,
+// 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+// {
+// 	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Orange, "ExitCollision");
+// }
 

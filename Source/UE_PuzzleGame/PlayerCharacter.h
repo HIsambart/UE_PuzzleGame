@@ -7,6 +7,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "InputActionValue.h"
+#include "Components/SphereComponent.h"
 #include "PlayerCharacter.generated.h"
 
 
@@ -62,6 +63,9 @@ public:
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collision")
+	TObjectPtr<USphereComponent> CollisionSphere;
+
 private:
 	void Move(const FInputActionValue& Value);
 	void Run(const FInputActionValue& Value);
@@ -72,6 +76,21 @@ private:
 	void Aim(const FInputActionValue& Value);
 	void Look(const FInputActionValue& value);
 	
-	bool bIsAiming;
+	bool TraceFromCamera(float Range, FHitResult& OutHit);
+	
+	UFUNCTION()
+	void OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool
+	bFromSweep,const FHitResult& SweepResult);
+	
+	UFUNCTION()
+	void OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+	
+	bool bIsAiming = false;
 	bool bIsRunning;
+	
+	TArray<AActor*> ActorInRange;
 };
