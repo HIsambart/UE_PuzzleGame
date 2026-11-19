@@ -18,6 +18,9 @@ ADoor::ADoor()
 	
 	DoorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DoorMesh"));
 	DoorMesh->SetupAttachment(Hinge);
+	
+	Attachment = CreateDefaultSubobject<USceneComponent>(TEXT("Attachment"));
+	Attachment->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -64,5 +67,5 @@ bool ADoor::GetState_Implementation()
 
 USceneComponent* ADoor::GetAttachment_Implementation()
 {
-	return Hinge;
+	return Attachment;
 }

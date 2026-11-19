@@ -45,5 +45,7 @@ protected:
 	TObjectPtr<USceneComponent> Hinge;
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<UStaticMeshComponent> DoorMesh;
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<USceneComponent> Attachment;
 	
 };

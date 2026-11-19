@@ -19,6 +19,7 @@ ABuzzer::ABuzzer()
 	
 	CableComp = CreateDefaultSubobject<UCableComponent>(TEXT("CableComp"));
 	CableComp->SetupAttachment(Root);
+	CableComp->EndLocation = FVector::ZeroVector;
 }
 
 // Called when the game starts or when spawned
@@ -42,8 +43,8 @@ void ABuzzer::Tick(float DeltaTime)
 		
 		FColor LineColor = FColor::Green;
 		
-		FVector StartLocation = GetActorLocation();
-		FVector EndLocation = ActivatableTarget->GetActorLocation();
+		FVector StartLocation = GetActorLocation() + FVector::UpVector * 10;
+		FVector EndLocation = ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation() + FVector::UpVector * 10;
 		
 		if (!ActivatableInterface->GetState_Implementation())
 		{
