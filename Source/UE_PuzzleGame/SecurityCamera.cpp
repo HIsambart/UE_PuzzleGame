@@ -37,21 +37,17 @@ void ASecurityCamera::BeginPlay()
 	Trigger->OnComponentEndOverlap.AddDynamic(this, &ASecurityCamera::OnTriggerEndOverlap);
 }
 
-// Called every frame
 void ASecurityCamera::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (bIsMoving)
+	const float TargetPitch = bIsDisabled ? DisableAngle : 0.f;
+	CurrentPitch = FMath::FInterpConstantTo(CurrentPitch, TargetPitch, DeltaTime, DisableSpeed);
+
+	if (!bIsDisabled && bIsMoving)
 	{
-		// Rapproche CurrentYaw de sa cible un peu plus à chaque frame
-		const float TargetYaw = bMoveRight ? MinAngle : MaxAngle;
-	
-		// Interpolation de rotation avec un smooth à l'arrêt
+		const float TargetYaw = bMoveRight ? RotationMinMaxAngle.X : RotationMinMaxAngle.Y;
 		CurrentYaw = FMath::FInterpConstantTo(CurrentYaw, TargetYaw, DeltaTime, RotationSpeed);
-	
-		// FRotator(Pitch, Yaw, Roll) : on tourne autour de Z
-		Hinge->SetRelativeRotation(FRotator(0.f, CurrentYaw, 0.f));
 
 		if (FMath::IsNearlyEqual(CurrentYaw, TargetYaw, 0.05f))
 		{
@@ -59,15 +55,18 @@ void ASecurityCamera::Tick(float DeltaTime)
 			bMoveRight = !bMoveRight;
 		}
 	}
-	
-	if (CharacterTarget && !bIsDisabled)
+
+	FRotator NewRotation = Hinge->GetRelativeRotation();
+	NewRotation.Pitch = CurrentPitch;
+	NewRotation.Yaw = CurrentYaw;
+	Hinge->SetRelativeRotation(NewRotation);
+
+	if (!bIsDisabled && CharacterTarget)
 	{
-		FVector StartLocation = GetActorLocation() + FVector::UpVector * 10;
-		FVector EndLocation = CharacterTarget->GetActorLocation();
-		FColor LineColor = FColor::Red;
-		
-		DrawDebugLine(GetWorld(), StartLocation, EndLocation, LineColor, 
-			false, -1.0, 0, 3.0f);
+		const FVector StartLocation = GetActorLocation() + FVector::UpVector * 10.f;
+		const FVector EndLocation = CharacterTarget->GetActorLocation();
+		DrawDebugLine(GetWorld(), StartLocation, EndLocation, FColor::Red, 
+			false, -1.0f, 0, 3.0f);
 	}
 }
 

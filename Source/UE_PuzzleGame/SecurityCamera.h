@@ -35,15 +35,19 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
 	bool bIsMoving = true;
 	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
-	float MinAngle = -45.f;
-	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
-	float MaxAngle = 45.f;
+	FVector2D RotationMinMaxAngle = FVector2D(-45.f, 45.f);
 	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
 	float RotationSpeed = 10.f;
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
+	float DisableAngle = -75.f;
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
+	float DisableSpeed = 3.f;
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Movement")
 	bool bMoveRight = true;
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Movement")
 	float CurrentYaw = 0.f;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Movement")
+	float CurrentPitch = 0.f;
 	
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Detection")
 	bool bIsDisabled = false;
