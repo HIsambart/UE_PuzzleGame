@@ -11,7 +11,7 @@
 
 APlayerCharacter::APlayerCharacter()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 	
 	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
 	SpringArm->SetupAttachment(RootComponent);
@@ -67,6 +67,20 @@ void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (bIsAiming)
+	{
+		const FVector CurrentPos = Camera->GetRelativeLocation();
+		const FVector NewPos = FMath::VInterpTo(CurrentPos, FVector(150.0f, 90.0f, .0f), DeltaTime, 10.f);
+
+		Camera->SetRelativeLocation(NewPos);
+	}
+	else
+	{
+		const FVector CurrentPos = Camera->GetRelativeLocation();
+		const FVector NewPos = FMath::VInterpTo(CurrentPos, FVector(0.f, 0.f, 0.f), DeltaTime, 10.f);
+
+		Camera->SetRelativeLocation(NewPos);
+	}
 }
 
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -199,28 +213,26 @@ void APlayerCharacter::Throw()
 {
 	if (!GrabTarget) return;
 	
+	float ThrowStrength = bIsAiming ? ThrowForce : 0.f;
+	
 	if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
 	{
-		Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowForce);
+		Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowStrength);
 		bHaveGrabbableObject = false;
 	}
 }
 
 void APlayerCharacter::ToAim(const FInputActionValue& Value)
 {
-	if (!bIsAiming)
+	bIsAiming = Value.Get<bool>();
+	
+	if (bIsAiming)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, "Aim");
-		
-		bIsAiming = true;
-		Camera->SetRelativeLocation(FVector(150.0f, 90.0f, 120.0f));
 	}
 	else
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, "StopAim");
-		
-		bIsAiming = false;
-		Camera->SetRelativeLocation(FVector(0.0f, 0.0f, 0.0f));
 	}
 }
 

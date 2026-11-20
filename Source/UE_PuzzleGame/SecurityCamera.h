@@ -64,6 +64,8 @@ protected:
 	TObjectPtr<UStaticMeshComponent> SecurityCameraMesh;
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
 	TObjectPtr<UBoxComponent> Trigger;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
+	TObjectPtr<USceneComponent> Attachment;
 
 private:
 	UFUNCTION()

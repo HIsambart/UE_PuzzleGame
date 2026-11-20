@@ -26,6 +26,9 @@ ASecurityCamera::ASecurityCamera()
 	Trigger->SetBoxExtent(FVector(50.f, 50.f, 50.f));
 	Trigger->SetRelativeLocation(FVector(25.f, 0.f, 0.f));
 	Trigger->SetCollisionProfileName(TEXT("Trigger"));
+	
+	Attachment = CreateDefaultSubobject<USceneComponent>(TEXT("Attachment"));
+	Attachment->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -113,5 +116,5 @@ bool ASecurityCamera::GetState_Implementation()
 
 USceneComponent* ASecurityCamera::GetAttachment_Implementation()
 {
-	return Root;
+	return Attachment;
 }

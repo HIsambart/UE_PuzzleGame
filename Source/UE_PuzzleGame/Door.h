@@ -47,5 +47,4 @@ protected:
 	TObjectPtr<UStaticMeshComponent> DoorMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<USceneComponent> Attachment;
-	
 };

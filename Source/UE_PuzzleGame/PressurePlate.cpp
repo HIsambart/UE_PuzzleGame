@@ -3,6 +3,7 @@
 
 #include "PressurePlate.h"
 #include "Activatable.h"
+#include "CableComponent.h"
 #include "Components/BoxComponent.h"
 
 
@@ -29,6 +30,10 @@ APressurePlate::APressurePlate()
 	Trigger->SetBoxExtent(FVector(50.f, 50.f, 20.f));
 	Trigger->SetRelativeLocation(FVector(0.f, 0.f, 20.f));
 	Trigger->SetCollisionProfileName(TEXT("Trigger"));
+	
+	CableComp = CreateDefaultSubobject<UCableComponent>(TEXT("CableComp"));
+	CableComp->SetupAttachment(Root);
+	CableComp->EndLocation = FVector::ZeroVector;
 }
 
 // Called when the game starts or when spawned
@@ -48,19 +53,21 @@ void APressurePlate::Tick(float DeltaTime)
 	if (ActivatableTarget)
 	{
 		IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget);
-		FColor LineColor = FColor::Green;
+		AttachCableEndToActor(ActivatableTarget, 
+			ActivatableInterface->GetAttachment_Implementation()->GetFName());
 		
-		FVector StartLocation = GetActorLocation() + FVector::UpVector * 10;
-		FVector EndLocation = ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation() + FVector::UpVector * 10;
-		
-		if (!ActivatableInterface->GetState_Implementation())
+		if (ActivatableInterface->GetState_Implementation())
 		{
-			LineColor = FColor::Red;
+			CableComp->SetMaterial(0, MaterialTargetActive);
+		}
+		else
+		{
+			CableComp->SetMaterial(0, MaterialTargetDisable);
 		}
 		
-		DrawDebugLine(GetWorld(), StartLocation, EndLocation, LineColor, 
-			false, -1.0, 0, 3.0f);
-
+		const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());
+		CableComp->CableLength = Distance * .75f;
+		
 		if (bIsPressed)
 		{
 			if (!ActivatableInterface->GetState_Implementation())
@@ -132,3 +139,9 @@ void APressurePlate::UpdatePressure()
 	}
 }
 
+void APressurePlate::AttachCableEndToActor(AActor* TargetActor, FName ComponentName)
+{
+	if (!CableComp || !TargetActor) return;
+
+	CableComp->SetAttachEndTo(TargetActor, ComponentName);
+}

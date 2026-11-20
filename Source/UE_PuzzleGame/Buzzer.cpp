@@ -40,19 +40,17 @@ void ABuzzer::Tick(float DeltaTime)
 		AttachCableEndToActor(ActivatableTarget, 
 			ActivatableInterface->GetAttachment_Implementation()->GetFName());
 		
-		
-		FColor LineColor = FColor::Green;
-		
-		FVector StartLocation = GetActorLocation() + FVector::UpVector * 10;
-		FVector EndLocation = ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation() + FVector::UpVector * 10;
-		
-		if (!ActivatableInterface->GetState_Implementation())
+		if (ActivatableInterface->GetState_Implementation())
 		{
-			LineColor = FColor::Red;
+			CableComp->SetMaterial(0, MaterialTargetActive);
+		}
+		else
+		{
+			CableComp->SetMaterial(0, MaterialTargetDisable);
 		}
 		
-		DrawDebugLine(GetWorld(), StartLocation, EndLocation, LineColor, 
-			false, -1.0, 0, 3.0f);
+		const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());
+		CableComp->CableLength = Distance * .75f;
 	}
 }
 

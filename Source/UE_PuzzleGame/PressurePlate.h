@@ -27,22 +27,27 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
-	UPROPERTY(EditAnywhere, Category = "PressurePlate", meta = (ClampMin = "0", Units = "kg"))
-	float RequiredMassKg = 30.f;
-	
-	UPROPERTY(EditInstanceOnly, Category = "PressurePlate")
+	UPROPERTY(EditInstanceOnly, Category = "PressurePlate|Settings")
 	TObjectPtr<AActor> ActivatableTarget;
-	UPROPERTY(VisibleInstanceOnly, Category = "PressurePlate")
+	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings", meta = (ClampMin = "0", Units = "kg"))
+	float RequiredMassKg = 30.f;
+	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings")
+	TObjectPtr<UMaterialInterface> MaterialTargetActive;
+	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings")
+	TObjectPtr<UMaterialInterface> MaterialTargetDisable;
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Settings")
 	bool bIsPressed = false;
-	UPROPERTY(VisibleInstanceOnly, Category = "PressurePlate")
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Settings")
 	float CurrentMassKg = 0.f;
 	
-	UPROPERTY(VisibleAnywhere, Category = "PressurePlate")
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Component")
 	TObjectPtr<USceneComponent> Root;
-	UPROPERTY(VisibleAnywhere, Category = "PressurePlate")
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Component")
 	TObjectPtr<UStaticMeshComponent> PlateMesh;
-	UPROPERTY(VisibleAnywhere, Category = "PressurePlate")
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Component")
 	TObjectPtr<UBoxComponent> Trigger;
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Component")
+	TObjectPtr<UCableComponent> CableComp;
 
 private:
 	UFUNCTION()
@@ -56,4 +61,6 @@ private:
 	
 	void UpdatePressure();
 	float ComputeMassOnPlate() const;
+	
+	void AttachCableEndToActor(AActor* TargetActor, FName ComponentName);
 };

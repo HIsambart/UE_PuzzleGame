@@ -29,14 +29,18 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
-	UPROPERTY(EditAnywhere, Category = "Buzzer")
+	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
 	TObjectPtr<AActor> ActivatableTarget;
+	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
+	TObjectPtr<UMaterialInterface> MaterialTargetActive;
+	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
+	TObjectPtr<UMaterialInterface> MaterialTargetDisable;
 
-	UPROPERTY(VisibleAnywhere, Category = "Buzzer")
+	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
 	TObjectPtr<USceneComponent> Root;
-	UPROPERTY(VisibleAnywhere, Category = "Buzzer")
+	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
 	TObjectPtr<UStaticMeshComponent> BuzzerMesh;
-	UPROPERTY(VisibleAnywhere, Category = "Buzzer")
+	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
     TObjectPtr<UCableComponent> CableComp;
 	
 private:
