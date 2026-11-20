@@ -32,6 +32,8 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
 	TObjectPtr<AActor> ActivatableTarget;
 	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
+	float InteractCooldown = 1.f;
+	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
 	TObjectPtr<UMaterialInterface> MaterialTargetActive;
 	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
 	TObjectPtr<UMaterialInterface> MaterialTargetDisable;
@@ -44,6 +46,7 @@ protected:
     TObjectPtr<UCableComponent> CableComp;
 	
 private:
+	float LastInteractTime = -1000.f;
+	
 	void AttachCableEndToActor(AActor* TargetActor, FName ComponentName);
-
 };

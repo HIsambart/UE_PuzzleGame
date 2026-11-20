@@ -29,4 +29,9 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, Category = "Crate")
 	TObjectPtr<UStaticMeshComponent> CrateMesh;
+	
+private:
+	UFUNCTION()
+	void OnMeshHit(UPrimitiveComponent* HitComponent, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 };

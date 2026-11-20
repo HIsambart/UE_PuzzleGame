@@ -56,6 +56,11 @@ void ABuzzer::Tick(float DeltaTime)
 
 void ABuzzer::Interact_Implementation(AActor* InteractingActor)
 {
+	const float CurrentTime = GetWorld()->GetTimeSeconds();
+	if (CurrentTime - LastInteractTime < InteractCooldown) return;
+	
+	LastInteractTime = CurrentTime;
+	
 	if (IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget))
 	{
 		ActivatableInterface->Invert_Implementation(this);

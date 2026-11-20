@@ -8,6 +8,8 @@
 #include "Interactable.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/GameplayStaticsTypes.h"
 
 APlayerCharacter::APlayerCharacter()
 {
@@ -73,6 +75,11 @@ void APlayerCharacter::Tick(float DeltaTime)
 		const FVector NewPos = FMath::VInterpTo(CurrentPos, FVector(150.0f, 90.0f, .0f), DeltaTime, 10.f);
 
 		Camera->SetRelativeLocation(NewPos);
+
+		if (bHaveGrabbableObject)
+		{
+			DrawThrowPreview();
+		}
 	}
 	else
 	{
@@ -291,5 +298,42 @@ UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 	if (TriggerInteractableActors.Contains(OtherActor))
 	{
 		TriggerInteractableActors.Remove(OtherActor);
+	}
+}
+
+void APlayerCharacter::DrawThrowPreview()
+{
+	if (!bHaveGrabbableObject || !bIsAiming || !GrabTarget || !GetWorld())
+	{
+		return;
+	}
+
+	const FVector StartPos = GrabTarget->GetActorLocation();
+	const FVector LaunchVelocity = (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowForce;
+
+	FPredictProjectilePathParams Params(
+		10.f,                  // Rayon approximatif de l'objet
+		StartPos,
+		LaunchVelocity,
+		2.0f,                  // Durée max simulée en secondes
+		ECC_Visibility,        // Canal de collision testé
+		this                   // Acteur à ignorer
+	);
+	Params.bTraceWithCollision = true;
+	Params.SimFrequency = 20.f;
+
+	FPredictProjectilePathResult Result;
+	const bool bHit = UGameplayStatics::PredictProjectilePath(GetWorld(), Params, Result);
+
+	for (int32 i = 0; i < Result.PathData.Num() - 1; ++i)
+	{
+		const FVector P0 = Result.PathData[i].Location;
+		const FVector P1 = Result.PathData[i + 1].Location;
+		DrawDebugLine(GetWorld(), P0, P1, FColor::Cyan, false, -1.f, 0, 2.5f);
+	}
+
+	if (bHit)
+	{
+		DrawDebugSphere(GetWorld(), Result.HitResult.ImpactPoint, 14.f, 12, FColor::Orange, false, -1.f, 0, 2.f);
 	}
 }

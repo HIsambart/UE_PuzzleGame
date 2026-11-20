@@ -3,6 +3,8 @@
 
 #include "Crate.h"
 
+#include "Interactable.h"
+
 // Sets default values
 ACrate::ACrate()
 {
@@ -18,6 +20,7 @@ void ACrate::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	CrateMesh->OnComponentHit.AddDynamic(this, &ACrate::OnMeshHit);
 }
 
 // Called every frame
@@ -48,4 +51,13 @@ void ACrate::Throw_Implementation(AActor* InteractingActor, FVector Direction)
 	CrateMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	CrateMesh->SetSimulatePhysics(true);
 	CrateMesh->AddImpulse(Direction, NAME_None, true);
+}
+
+void ACrate::OnMeshHit(UPrimitiveComponent* HitComponent, AActor* OtherActor,
+UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
+{
+	if (IInteractable* InteractableActor = Cast<IInteractable>(OtherActor))
+	{
+		InteractableActor->Interact_Implementation(this);
+	}
 }
