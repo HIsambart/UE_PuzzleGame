@@ -60,6 +60,14 @@ void APressurePlate::Tick(float DeltaTime)
 		
 		DrawDebugLine(GetWorld(), StartLocation, EndLocation, LineColor, 
 			false, -1.0, 0, 3.0f);
+
+		if (bIsPressed)
+		{
+			if (!ActivatableInterface->GetState_Implementation())
+			{
+				ActivatableInterface->Activate_Implementation(this);
+			}
+		}
 	}
 }
 

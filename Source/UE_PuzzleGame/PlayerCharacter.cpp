@@ -6,35 +6,44 @@
 #include "EnhancedInputSubsystems.h"
 #include "Grabbable.h"
 #include "Interactable.h"
+#include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 APlayerCharacter::APlayerCharacter()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	
-	// instancitation du SrpingArm component
 	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
 	SpringArm->SetupAttachment(RootComponent);
 	SpringArm->TargetArmLength = 300.0f;
 	
-	// Instanciation de la Camera 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(SpringArm);
 	
 	GrabPosition = CreateDefaultSubobject<USceneComponent>(TEXT("GrabPosition"));
 	GrabPosition->SetupAttachment(RootComponent);
 	
-	// CollisionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionSphere"));
-	// CollisionSphere->SetupAttachment(RootComponent);
-	// CollisionSphere->SetSphereRadius(125);
+	Trigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Trigger"));
+	Trigger->SetupAttachment(RootComponent);
+	Trigger->SetBoxExtent(FVector(50.f, 50.f, 50.f));
+	Trigger->SetCollisionProfileName(TEXT("Trigger"));
 	
-	// CollisionSphere->OnComponentBeginOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerBeginOverlap);
-	// CollisionSphere->OnComponentEndOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerEndOverlap);
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+	GetCharacterMovement()->MaxWalkSpeedCrouched = CrouchSpeed;
+	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
+	JumpMaxHoldTime = 0.3f;
+	GetCharacterMovement()->GravityScale = GravityScale;
 }
 
 void APlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+	GetCharacterMovement()->MaxWalkSpeedCrouched = CrouchSpeed;
+	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
+	JumpMaxHoldTime = 0.3f;
+	GetCharacterMovement()->GravityScale = GravityScale;
 	
 	// Récupérer le contrôleur du joueur pour activer l'Input Mapping Context
 	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
@@ -49,6 +58,9 @@ void APlayerCharacter::BeginPlay()
 			}
 		}
 	}
+	
+	Trigger->OnComponentBeginOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerBeginOverlap);
+	Trigger->OnComponentEndOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerEndOverlap);
 }
 
 void APlayerCharacter::Tick(float DeltaTime)
@@ -64,22 +76,21 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Blue, "Initializ input");
 
-		Input->BindAction(IaMove, ETriggerEvent::Triggered, this, &APlayerCharacter::Move);
-		Input->BindAction(IaRun, ETriggerEvent::Triggered, this, &APlayerCharacter::Run);
-		Input->BindAction(IaJump, ETriggerEvent::Triggered, this, &APlayerCharacter::Jump);
-		Input->BindAction(IaInteract, ETriggerEvent::Triggered, this, &APlayerCharacter::Interact);
-		Input->BindAction(IaGrab, ETriggerEvent::Triggered, this, &APlayerCharacter::Grab);
-		Input->BindAction(IaAim, ETriggerEvent::Triggered, this, &APlayerCharacter::Aim);
-		Input->BindAction(IaLook, ETriggerEvent::Triggered, this, &APlayerCharacter::Look);
+		Input->BindAction(IaMove, ETriggerEvent::Triggered, this, &APlayerCharacter::ToMove);
+		Input->BindAction(IaRun, ETriggerEvent::Triggered, this, &APlayerCharacter::ToRun);
+		Input->BindAction(IaJump, ETriggerEvent::Triggered, this, &APlayerCharacter::ToJump);
+		Input->BindAction(IaInteract, ETriggerEvent::Triggered, this, &APlayerCharacter::ToInteract);
+		Input->BindAction(IaGrab, ETriggerEvent::Triggered, this, &APlayerCharacter::ToGrab);
+		Input->BindAction(IaAim, ETriggerEvent::Triggered, this, &APlayerCharacter::ToAim);
+		Input->BindAction(IaLook, ETriggerEvent::Triggered, this, &APlayerCharacter::ToLook);
 	}
-	
 }
 
-void APlayerCharacter::Move(const FInputActionValue& Value)
+void APlayerCharacter::ToMove(const FInputActionValue& Value)
 {
-	//UE_LOGFMT(LogTemp, Warning, "{value}", value.Get<FVector2D>().ToString());
-	const FVector2D Move = Value.Get<FVector2D>();
 	GEngine->AddOnScreenDebugMessage(1, 1.0f, FColor::Yellow, "Move");
+	
+	const FVector2D Move = Value.Get<FVector2D>();
 
 	if (Controller)
 	{
@@ -93,32 +104,77 @@ void APlayerCharacter::Move(const FInputActionValue& Value)
 	}
 }
 
-void APlayerCharacter::Run(const FInputActionValue& Value)
+void APlayerCharacter::ToRun(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(2, 1.0f, FColor::Yellow, "Run");
+	const bool isRunning = Value.Get<bool>();
+	bIsRunning = isRunning;
+
+	if (Controller)
+	{
+		if (isRunning)
+		{
+			GEngine->AddOnScreenDebugMessage(2, 1.0f, FColor::Yellow, "Start Running");
+			
+			GetCharacterMovement()->MaxWalkSpeed = RunSpeed;
+		}
+		else
+		{
+			GEngine->AddOnScreenDebugMessage(2, 1.0f, FColor::Yellow, "Stop Running");
+			
+			GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+		}
+	}
 }
 
-void APlayerCharacter::Jump(const FInputActionValue& Value)
+void APlayerCharacter::ToJump(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(3, 1.0f, FColor::Yellow, "Jump");
-	ACharacter::Jump();
+	
+	const bool IsJumping = Value.Get<bool>();
+
+	if (IsJumping)
+	{
+		Jump();
+	}
+	else
+	{
+		StopJumping();
+	}
+	
 }
 
-void APlayerCharacter::Interact(const FInputActionValue& Value)
+void APlayerCharacter::ToInteract(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(4, 1.0f, FColor::Yellow, "Interact");
-	FHitResult Hit;
-	TraceFromCamera(5,Hit);
+	
+	float MinDistance = TNumericLimits<float>::Max();
+	AActor* ClosestActor = nullptr;
+	
+	for (AActor* Actor : TriggerInteractableActors)
+	{
+		float Distance = FVector::Dist(GetActorLocation(), Actor->GetActorLocation());
+
+		if (Distance < MinDistance)
+		{
+			MinDistance = Distance;
+			ClosestActor = Actor;
+		}
+	}
+	
+	if (IInteractable* ActorInteractable = Cast<IInteractable>(ClosestActor))
+	{
+		ActorInteractable->Interact_Implementation(this);
+	}
 }
 
-void APlayerCharacter::Grab(const FInputActionValue& Value)
+void APlayerCharacter::ToGrab(const FInputActionValue& Value)
 {
-	
 	if (bHaveGrabbableObject)
 	{
 		Throw();
 		return;
 	}
+	
 	if (!bIsAiming) return;
 	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, "Grab");
 	FHitResult hit;
@@ -143,34 +199,32 @@ void APlayerCharacter::Throw()
 {
 	if (!GrabTarget) return;
 	
-	float ThrowStrengh = 0.f;
-	if (bIsAiming){ ThrowStrengh = ThrowForce;}
-	
 	if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
 	{
-		Grabbable->Throw_Implementation(GrabTarget, Camera->GetForwardVector() * ThrowStrengh);
+		Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowForce);
 		bHaveGrabbableObject = false;
 	}
-	
 }
 
-void APlayerCharacter::Aim(const FInputActionValue& Value)
+void APlayerCharacter::ToAim(const FInputActionValue& Value)
 {
 	if (!bIsAiming)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, "Aim");
+		
 		bIsAiming = true;
 		Camera->SetRelativeLocation(FVector(150.0f, 90.0f, 120.0f));
 	}
 	else
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, "StopAim");
+		
 		bIsAiming = false;
 		Camera->SetRelativeLocation(FVector(0.0f, 0.0f, 0.0f));
 	}
 }
 
-void APlayerCharacter::Look(const FInputActionValue& value)
+void APlayerCharacter::ToLook(const FInputActionValue& value)
 {
 	GEngine->AddOnScreenDebugMessage(6, 1.0f, FColor::Yellow, "Look");
 	const FVector2D LookAxisVector = value.Get<FVector2D>();
@@ -199,24 +253,31 @@ bool APlayerCharacter::TraceFromCamera(float Range, FHitResult& OutHit)
 	return bHit;
 }
 
-
-void APlayerCharacter::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp, 
-	AActor* OtherActor, UPrimitiveComponent* OtherComp, 
-	int32 OtherBodyIndex, bool bFromSweep, 
-	const FHitResult& SweepResult)
+void APlayerCharacter::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Orange, "EnterCollsion");
-
-	if (OtherActor->Implements<UInteractable>())
+	GEngine->AddOnScreenDebugMessage(1, 1.0f, FColor::Yellow, "TriggerActorIn");
+	
+	TriggerActors.Add(OtherActor);
+	
+	if (IInteractable* ActorInteractable = Cast<IInteractable>(OtherActor))
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Orange, "Collide With interactor");
+		TriggerInteractableActors.Add(OtherActor);
 	}
 }
 
-// void OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp,
-// 		AActor* OtherActor,
-// 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
-// {
-// 	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Orange, "ExitCollision");
-// }
-
+void APlayerCharacter::OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	GEngine->AddOnScreenDebugMessage(1, 1.0f, FColor::Yellow, "TriggerActorOut");
+	
+	if (TriggerActors.Contains(OtherActor))
+	{
+		TriggerActors.Remove(OtherActor);
+	}
+	
+	if (TriggerInteractableActors.Contains(OtherActor))
+	{
+		TriggerInteractableActors.Remove(OtherActor);
+	}
+}
