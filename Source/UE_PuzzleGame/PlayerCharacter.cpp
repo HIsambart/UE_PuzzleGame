@@ -161,7 +161,6 @@ void APlayerCharacter::ToJump(const FInputActionValue& Value)
 	{
 		StopJumping();
 	}
-	
 }
 
 void APlayerCharacter::ToInteract(const FInputActionValue& Value)
