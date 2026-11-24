@@ -21,6 +21,9 @@ public:
 	virtual void NativeInitializeAnimation() override;
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 	
+	UPROPERTY(BlueprintReadWrite, Category = "Movement")
+	bool bGrab = false;
+	
 protected:
 	UPROPERTY(BlueprintReadOnly, Category = "References")
 	TObjectPtr<ACharacter> PlayerCharacter;

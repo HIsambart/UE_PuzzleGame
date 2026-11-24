@@ -1,4 +1,7 @@
 #include "PlayerCharacter.h"
+
+#include <string>
+
 #include "Camera/CameraComponent.h"
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -47,6 +50,18 @@ void APlayerCharacter::BeginPlay()
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
 	
+	if (GetMesh()) { PlayerAnimInstance = Cast<UPlayerAnimInstance>(GetMesh()->GetAnimInstance()); }
+	
+	// Set les event d'animation
+	if (USkeletalMeshComponent* MeshComp = GetMesh())
+	{
+		if (UAnimInstance* AnimInst = MeshComp->GetAnimInstance())
+		{
+			AnimInst->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &APlayerCharacter::OnGrabMomentNotify);
+			AnimInst->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &APlayerCharacter::OnThrowMomentNotify);
+		}
+	}
+	
 	// Récupérer le contrôleur du joueur pour activer l'Input Mapping Context
 	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
 	{
@@ -69,6 +84,8 @@ void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	
+	
 	if (bIsAiming)
 	{
 		const FVector CurrentPos = Camera->GetRelativeLocation();
@@ -196,23 +213,33 @@ void APlayerCharacter::ToGrab(const FInputActionValue& Value)
 	}
 	
 	if (!bIsAiming) return;
-	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, "Grab");
-	FHitResult hit;
-	TraceFromCamera(1000,hit);
-	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, hit.Location.ToString());
 	
-	AActor* HitActor = hit.GetActor();
-	if (IGrabbable* Grabbable = Cast<IGrabbable>(HitActor) )
-	{
-		// Vérifie que le bone (ou socket) existe sur le SkeletalMeshComponent
-		if (GetMesh()->GetBoneIndex("hand_r"))
-		{
-			Grabbable->Grab_Implementation(HitActor, GetMesh(), FName(TEXT("hand_r")));
+	PlayAnimMontage(GrabMontage);
+}
+
+void APlayerCharacter::OnGrabMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload)
+{
+	
+    if (NotifyName == FName("GrabMoment"))
+    {
+    	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, "Grab");
+    	FHitResult hit;
+    	TraceFromCamera(1000,hit);
+    	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, hit.Location.ToString());
+	
+    	AActor* HitActor = hit.GetActor();
+    	if (IGrabbable* Grabbable = Cast<IGrabbable>(HitActor) )
+    	{
+    		// Vérifie que le bone (ou socket) existe sur le SkeletalMeshComponent
+    		if (GetMesh()->GetBoneIndex("hand_r"))
+    		{
+    			Grabbable->Grab_Implementation(HitActor, GetMesh(), FName(TEXT("hand_r")));
 			
-			GrabTarget = HitActor;
-			bHaveGrabbableObject = true;
-		}		
-	}	
+    			GrabTarget = HitActor;
+    			bHaveGrabbableObject = true;
+    		}		
+    	}
+    }
 }
 
 void APlayerCharacter::Throw()
@@ -221,11 +248,31 @@ void APlayerCharacter::Throw()
 	
 	float ThrowStrength = bIsAiming ? ThrowForce : 0.f;
 	
-	if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
+	if (ThrowStrength == 0.f)
 	{
-		Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowStrength);
-		bHaveGrabbableObject = false;
+		if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
+		{
+			Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowStrength);
+			bHaveGrabbableObject = false;
+		}
+		return;
 	}
+	PlayAnimMontage(ThrowMontage);
+}
+
+void APlayerCharacter::OnThrowMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload)
+{
+	float ThrowStrength = bIsAiming ? ThrowForce : 0.f;
+
+	if (NotifyName == FName("ThrowMoment"))
+	{
+		if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
+		{
+			Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowStrength);
+			bHaveGrabbableObject = false;
+		}
+	}
+	
 }
 
 void APlayerCharacter::ToAim(const FInputActionValue& Value)
@@ -235,13 +282,15 @@ void APlayerCharacter::ToAim(const FInputActionValue& Value)
 	if (bIsAiming)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, "Aim");
-		//GetCharacterMovement()->bOrientRotationToMovement = true;
+		GetCharacterMovement()->bOrientRotationToMovement = false;
+		bUseControllerRotationYaw = true;
 		
 	}
 	else
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, "StopAim");
-		//GetCharacterMovement()->bOrientRotationToMovement = true;
+		GetCharacterMovement()->bOrientRotationToMovement = true;
+		bUseControllerRotationYaw = false;
 	}
 }
 

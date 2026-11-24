@@ -2,11 +2,11 @@
 
 #pragma once
 
-#include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "InputActionValue.h"
+#include "PlayerAnimInstance.h"
 #include "PlayerCharacter.generated.h"
 
 
@@ -28,6 +28,22 @@ public:
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	// TOUTE LES ANIMATION MONTAGE
+	// Les animations montagne permet d'assigné une animation ( montage )
+	// qui peut être joueur de n'importe ou dans le code.
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Animation")
+	TObjectPtr<UAnimMontage> GrabMontage = nullptr;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Animation")
+	TObjectPtr<UAnimMontage> ThrowMontage = nullptr;
+	
+	UFUNCTION()
+	void OnGrabMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
+	
+	UFUNCTION()
+	void OnThrowMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
+	
 protected:
 	virtual void BeginPlay() override;
 
@@ -102,6 +118,11 @@ private:
 	UFUNCTION()
 	void OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+
+	UPROPERTY()
+	TObjectPtr<UPlayerAnimInstance> PlayerAnimInstance = nullptr;
+	
+	
 	
 	void DrawThrowPreview();
 };
