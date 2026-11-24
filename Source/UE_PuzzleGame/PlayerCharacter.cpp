@@ -235,10 +235,13 @@ void APlayerCharacter::ToAim(const FInputActionValue& Value)
 	if (bIsAiming)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, "Aim");
+		//GetCharacterMovement()->bOrientRotationToMovement = true;
+		
 	}
 	else
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, "StopAim");
+		//GetCharacterMovement()->bOrientRotationToMovement = true;
 	}
 }
 
