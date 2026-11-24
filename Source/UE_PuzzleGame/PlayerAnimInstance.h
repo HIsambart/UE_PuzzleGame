@@ -34,8 +34,9 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "References")
 	float Speed = 0.f;
 	
-	UPROPERTY(BlueprintReadOnly, Category = "Movement")
+	UPROPERTY(BlueprintReadOnly, Category = "Condition")
 	bool bShouldMove = false;
 	
-	
+	UPROPERTY(BlueprintReadOnly, Category = "Condition")
+	bool bIsInAir = false;
 };

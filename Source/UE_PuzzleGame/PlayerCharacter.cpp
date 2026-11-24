@@ -59,6 +59,7 @@ void APlayerCharacter::BeginPlay()
 		{
 			AnimInst->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &APlayerCharacter::OnGrabMomentNotify);
 			AnimInst->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &APlayerCharacter::OnThrowMomentNotify);
+			AnimInst->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &APlayerCharacter::OnJumpMomentNotify);
 		}
 	}
 	
@@ -83,8 +84,6 @@ void APlayerCharacter::BeginPlay()
 void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	
 	
 	if (bIsAiming)
 	{
@@ -105,6 +104,8 @@ void APlayerCharacter::Tick(float DeltaTime)
 
 		Camera->SetRelativeLocation(NewPos);
 	}
+	
+	
 }
 
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -126,6 +127,7 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 void APlayerCharacter::ToMove(const FInputActionValue& Value)
 {
+	if (bIsJumping) return;
 	GEngine->AddOnScreenDebugMessage(1, 1.0f, FColor::Yellow, "Move");
 	
 	const FVector2D Move = Value.Get<FVector2D>();
@@ -168,16 +170,32 @@ void APlayerCharacter::ToJump(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(3, 1.0f, FColor::Yellow, "Jump");
 	
-	const bool IsJumping = Value.Get<bool>();
+	if (!bIsJumping)
+	{
+		PlayAnimMontage(JumpMontage);
+		bIsJumping= true;
+	}
+}
 
-	if (IsJumping)
+void APlayerCharacter::OnJumpMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload)
+{
+	if (NotifyName == ("JumpMoment"))
 	{
-		Jump();
+		const float ForwardStrength = 1000.f;
+		const float UpStrength = 800.f;
+
+		FVector LaunchVelocity = GetActorForwardVector() * ForwardStrength;
+		LaunchVelocity.Z = UpStrength;
+
+		LaunchCharacter(LaunchVelocity, true, true);
 	}
-	else
-	{
-		StopJumping();
-	}
+}
+
+void APlayerCharacter::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+	PlayAnimMontage(EndJumpMontage);
+	bIsJumping = false;
 }
 
 void APlayerCharacter::ToInteract(const FInputActionValue& Value)
@@ -206,6 +224,8 @@ void APlayerCharacter::ToInteract(const FInputActionValue& Value)
 
 void APlayerCharacter::ToGrab(const FInputActionValue& Value)
 {
+	if (bIsJumping) return;
+	
 	if (bHaveGrabbableObject)
 	{
 		Throw();
@@ -248,6 +268,7 @@ void APlayerCharacter::Throw()
 	
 	float ThrowStrength = bIsAiming ? ThrowForce : 0.f;
 	
+	// Seulement drop si il vise pas
 	if (ThrowStrength == 0.f)
 	{
 		if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
@@ -262,13 +283,11 @@ void APlayerCharacter::Throw()
 
 void APlayerCharacter::OnThrowMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload)
 {
-	float ThrowStrength = bIsAiming ? ThrowForce : 0.f;
-
 	if (NotifyName == FName("ThrowMoment"))
 	{
 		if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
 		{
-			Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowStrength);
+			Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * ThrowForce);
 			bHaveGrabbableObject = false;
 		}
 	}

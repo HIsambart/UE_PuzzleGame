@@ -24,4 +24,6 @@ void UPlayerAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	if (!MovementComponent) return;
 	
 	Speed = MovementComponent->Velocity.Size2D();
+	
+	bIsInAir  = MovementComponent->IsFalling();
 }

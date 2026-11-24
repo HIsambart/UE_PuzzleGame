@@ -38,11 +38,23 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Animation")
 	TObjectPtr<UAnimMontage> ThrowMontage = nullptr;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Animation")
+	TObjectPtr<UAnimMontage> JumpMontage = nullptr;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Animation")
+	TObjectPtr<UAnimMontage> EndJumpMontage = nullptr;
+	
 	UFUNCTION()
 	void OnGrabMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
 	
 	UFUNCTION()
 	void OnThrowMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
+	
+	UFUNCTION()
+	void OnJumpMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
+	
+	//UFUNCTION()
+	//void OnEndJumpMoment(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
 	
 protected:
 	virtual void BeginPlay() override;
@@ -93,6 +105,7 @@ private:
 	bool bIsAiming = false;
 	bool bIsRunning;
 	bool bHaveGrabbableObject;
+	bool bIsJumping = false;
 	
 	TObjectPtr<USceneComponent> GrabPosition;
 	TObjectPtr<AActor> GrabTarget;
@@ -102,6 +115,8 @@ private:
 	void ToMove(const FInputActionValue& Value);
 	void ToRun(const FInputActionValue& Value);
 	void ToJump(const FInputActionValue& Value);
+	// Methode de Unreal pour detecter quand le joueur touche le sol apres un saut
+	virtual void Landed(const FHitResult& Hit) override;
 	void ToInteract(const FInputActionValue& Value);
 	void ToGrab(const FInputActionValue& Value);
 	void Throw();
