@@ -9,6 +9,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Grabbable.h"
 #include "Interactable.h"
+#include "InventoryComponent.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -38,6 +39,8 @@ APlayerCharacter::APlayerCharacter()
 	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
+	
+	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
 }
 
 void APlayerCharacter::BeginPlay()

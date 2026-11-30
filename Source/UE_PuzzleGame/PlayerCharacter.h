@@ -10,6 +10,7 @@
 #include "PlayerCharacter.generated.h"
 
 
+class UInventoryComponent;
 class UBoxComponent;
 class USpringArmComponent;
 class UCameraComponent;
@@ -65,6 +66,8 @@ protected:
 	UCameraComponent* Camera;
 	UPROPERTY(VisibleAnywhere, Category = "PlayerCharacter|Camera")
 	TObjectPtr<UBoxComponent> Trigger;
+	UPROPERTY(VisibleAnywhere, Category = "PlayerCharacter|Camera")
+	TObjectPtr<UInventoryComponent> InventoryComponent;
 	
 	// INPUT
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "PlayerCharacter|Input", meta=(AllowPrivateAccess="true"))
