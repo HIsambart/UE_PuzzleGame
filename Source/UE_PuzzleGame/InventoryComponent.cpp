@@ -4,6 +4,7 @@
 #include "InventoryComponent.h"
 
 #include "ItemData.h"
+#include "GameFramework/PlayerState.h"
 
 // Sets default values for this component's properties
 UInventoryComponent::UInventoryComponent()
@@ -53,14 +54,14 @@ UInventoryComponent* UInventoryComponent::FindInventory(const AActor* Actor)
 		return Inventory;
 	}
 	
-	// // 2. Sur le PlayerState d'un pawn (pour survivre à la réapparition)
-	// if (const APawn* Pawn = Cast<APawn>(Actor))
-	// {
-	// 	if (const APlayerState* PlayerState = Pawn->GetPlayerState())
-	// 	{
-	// 		return PlayerState->FindComponentByClass<UInventoryComponent>();
-	// 	}
-	// }
+	// 2. Sur le PlayerState d'un pawn (pour survivre à la réapparition)
+	if (const APawn* Pawn = Cast<APawn>(Actor))
+	{
+		if (const APlayerState* PlayerState = Pawn->GetPlayerState())
+		{
+			return PlayerState->FindComponentByClass<UInventoryComponent>();
+		}
+	}
 	
 	return nullptr;
 }

@@ -40,7 +40,7 @@ APlayerCharacter::APlayerCharacter()
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
 	
-	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
+	//InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
 }
 
 void APlayerCharacter::BeginPlay()
@@ -63,20 +63,6 @@ void APlayerCharacter::BeginPlay()
 			AnimInst->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &APlayerCharacter::OnGrabMomentNotify);
 			AnimInst->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &APlayerCharacter::OnThrowMomentNotify);
 			AnimInst->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &APlayerCharacter::OnJumpMomentNotify);
-		}
-	}
-	
-	// Récupérer le contrôleur du joueur pour activer l'Input Mapping Context
-	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
-	{
-		// Initializé le Mapping context
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
-		{
-			if (DefaultMappingContext)
-			{
-				Subsystem->AddMappingContext(DefaultMappingContext, 0);
-				GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("Mapping Context ajoute avec succes !"));
-			}
 		}
 	}
 	
@@ -184,9 +170,6 @@ void APlayerCharacter::OnJumpMomentNotify(FName NotifyName, const FBranchingPoin
 {
 	if (NotifyName == ("JumpMoment"))
 	{
-		const float ForwardStrength = 1000.f;
-		const float UpStrength = 800.f;
-
 		FVector LaunchVelocity = GetActorForwardVector() * ForwardStrength;
 		LaunchVelocity.Z = UpStrength;
 

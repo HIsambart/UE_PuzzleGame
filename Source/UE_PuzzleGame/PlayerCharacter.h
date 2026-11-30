@@ -23,6 +23,7 @@ class UE_PUZZLEGAME_API APlayerCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
+	
 	APlayerCharacter();
 	
 	virtual void Tick(float DeltaTime) override;
@@ -58,6 +59,10 @@ public:
 	//void OnEndJumpMoment(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
 	
 protected:
+	UPROPERTY(BlueprintReadOnly, Category = "State")
+	bool bIsAiming = false;
+	
+	
 	virtual void BeginPlay() override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Camera")
@@ -66,12 +71,10 @@ protected:
 	UCameraComponent* Camera;
 	UPROPERTY(VisibleAnywhere, Category = "PlayerCharacter|Camera")
 	TObjectPtr<UBoxComponent> Trigger;
-	UPROPERTY(VisibleAnywhere, Category = "PlayerCharacter|Camera")
-	TObjectPtr<UInventoryComponent> InventoryComponent;
+	// UPROPERTY(VisibleAnywhere, Category = "PlayerCharacter|Camera")
+	// TObjectPtr<UInventoryComponent> InventoryComponent;
 	
 	// INPUT
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "PlayerCharacter|Input", meta=(AllowPrivateAccess="true"))
-	UInputMappingContext* DefaultMappingContext;
 	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
 	TObjectPtr<UInputAction> IaMove = nullptr;
 	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
@@ -99,13 +102,18 @@ protected:
 	float GravityScale = 2.f;
 	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|Settings")
 	float ThrowForce = 2000.f;
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|Jump")
+	float ForwardStrength = 500.f;
+	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|Jump")
+	float UpStrength = 300.f;
 	UPROPERTY(VisibleAnywhere, blueprintReadOnly, Category = "PlayerCharacter|Settings")
 	TArray<AActor*> TriggerActors;
 	UPROPERTY(VisibleAnywhere, blueprintReadOnly, Category = "PlayerCharacter|Settings")
 	TArray<AActor*> TriggerInteractableActors;
 	
 private:
-	bool bIsAiming = false;
+	
+	
 	bool bIsRunning;
 	bool bHaveGrabbableObject;
 	bool bIsJumping = false;
