@@ -40,7 +40,7 @@ APlayerCharacter::APlayerCharacter()
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
 	
-	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
+	//InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
 }
 
 void APlayerCharacter::BeginPlay()
@@ -170,9 +170,6 @@ void APlayerCharacter::OnJumpMomentNotify(FName NotifyName, const FBranchingPoin
 {
 	if (NotifyName == ("JumpMoment"))
 	{
-		const float ForwardStrength = 1000.f;
-		const float UpStrength = 800.f;
-
 		FVector LaunchVelocity = GetActorForwardVector() * ForwardStrength;
 		LaunchVelocity.Z = UpStrength;
 
