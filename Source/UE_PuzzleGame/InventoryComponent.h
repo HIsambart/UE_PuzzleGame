@@ -18,7 +18,7 @@ public:
 	// Sets default values for this component's properties
 	UInventoryComponent();
 	
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Inventory")
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Inventory|Settings")
 	TMap<UItemData*, int> Inventory;
 	// UPROPERTY(BlueprintAssignable, Category = "Inventory")
 	// FOnKeyAdded OnKeyAdded;
