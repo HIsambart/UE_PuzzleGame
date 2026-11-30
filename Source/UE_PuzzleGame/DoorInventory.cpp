@@ -14,9 +14,22 @@ ADoorInventory::ADoorInventory()
 
 void ADoorInventory::Interact_Implementation(AActor* InteractingActor)
 {
+	if (bIsOpen) return;
+	
+	UInventoryComponent* ActorInventory = UInventoryComponent::FindInventory(InteractingActor);
+	if (!ActorInventory) return;
+	
 	for (UItemData* ItemData : PrerequisitesItems)
 	{
-		if (!InventoryComponent->Inventory.Contains(ItemData)) return;
+		if (!ActorInventory->Inventory.Contains(ItemData)) return;
+	}
+	
+	for (UItemData* ItemData : PrerequisitesItems)
+	{
+		if (ActorInventory->Inventory.Contains(ItemData))
+		{
+			ActorInventory->Inventory.Remove(ItemData);
+		}
 	}
 	
 	bIsOpen = true;

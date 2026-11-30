@@ -27,8 +27,6 @@ public:
 protected:
 	UPROPERTY(EditAnywhere, Category = "Door|Settings")
 	TArray<UItemData*> PrerequisitesItems;
-	UPROPERTY(EditAnywhere, Category = "Door|Settings")
-	TObjectPtr<UItemData> TestItem;
 	
 	UPROPERTY(VisibleAnywhere, Category = "Door|Components")
 	TObjectPtr<UInventoryComponent> InventoryComponent;
