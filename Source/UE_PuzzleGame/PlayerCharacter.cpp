@@ -66,20 +66,6 @@ void APlayerCharacter::BeginPlay()
 		}
 	}
 	
-	// Récupérer le contrôleur du joueur pour activer l'Input Mapping Context
-	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
-	{
-		// Initializé le Mapping context
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
-		{
-			if (DefaultMappingContext)
-			{
-				Subsystem->AddMappingContext(DefaultMappingContext, 0);
-				GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("Mapping Context ajoute avec succes !"));
-			}
-		}
-	}
-	
 	Trigger->OnComponentBeginOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerBeginOverlap);
 	Trigger->OnComponentEndOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerEndOverlap);
 }

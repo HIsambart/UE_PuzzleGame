@@ -70,8 +70,6 @@ protected:
 	TObjectPtr<UInventoryComponent> InventoryComponent;
 	
 	// INPUT
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "PlayerCharacter|Input", meta=(AllowPrivateAccess="true"))
-	UInputMappingContext* DefaultMappingContext;
 	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
 	TObjectPtr<UInputAction> IaMove = nullptr;
 	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
