@@ -22,7 +22,7 @@ public:
 	TMap<UItemData*, int> Inventory;
 	// UPROPERTY(BlueprintAssignable, Category = "Inventory")
 	// FOnKeyAdded OnKeyAdded;
-		
+	
 	void AddKey(UItemData* ItemData, int Amount);
 	void RemoveKey(UItemData* ItemData, int Amount);
 	bool HasKey(UItemData* ItemData) const;
