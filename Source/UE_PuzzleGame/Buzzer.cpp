@@ -4,6 +4,7 @@
 #include "Buzzer.h"
 #include "Activatable.h"
 #include "CableComponent.h"
+#include "Components/WidgetComponent.h"
 
 // Sets default values
 ABuzzer::ABuzzer()
@@ -23,6 +24,9 @@ ABuzzer::ABuzzer()
 	CableComp = CreateDefaultSubobject<UCableComponent>(TEXT("CableComp"));
 	CableComp->SetupAttachment(Root);
 	CableComp->EndLocation = FVector::ZeroVector;
+	
+	WidgetComp = CreateDefaultSubobject<UWidgetComponent>(TEXT("WidgetComp"));
+	WidgetComp->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -68,6 +72,11 @@ void ABuzzer::Interact_Implementation(AActor* InteractingActor)
 	{
 		ActivatableInterface->Invert_Implementation(this);
 	}
+}
+
+void ABuzzer::SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive)
+{
+	WidgetComp->SetVisibility(IsActive);
 }
 
 void ABuzzer::AttachCableEndToActor(AActor* TargetActor, FName ComponentName)

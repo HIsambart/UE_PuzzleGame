@@ -24,4 +24,6 @@ class UE_PUZZLEGAME_API IInteractable
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Interactable")
 	void Interact(AActor* InteractingActor);
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Interactable")
+	void SetPromptVisible(AActor* InteractingActor, bool IsActive);
 };

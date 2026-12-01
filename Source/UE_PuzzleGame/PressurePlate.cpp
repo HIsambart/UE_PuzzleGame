@@ -31,6 +31,9 @@ APressurePlate::APressurePlate()
 	Trigger->SetRelativeLocation(FVector(0.f, 0.f, 20.f));
 	Trigger->SetCollisionProfileName(TEXT("Trigger"));
 	
+	PillarMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PillarMesh"));
+	PillarMesh->SetupAttachment(Root);
+	
 	CableComp = CreateDefaultSubobject<UCableComponent>(TEXT("CableComp"));
 	CableComp->SetupAttachment(Root);
 	CableComp->EndLocation = FVector::ZeroVector;

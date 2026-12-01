@@ -46,5 +46,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Door|Components")
 	TObjectPtr<UStaticMeshComponent> DoorMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Door|Components")
+	TObjectPtr<UStaticMeshComponent> PillarMesh;
+	UPROPERTY(VisibleAnywhere, Category = "Door|Components")
 	TObjectPtr<USceneComponent> Attachment;
 };

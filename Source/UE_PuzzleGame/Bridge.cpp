@@ -22,6 +22,9 @@ ABridge::ABridge()
 	SecondPartBridgeMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SecondPartBridgeMesh"));
 	SecondPartBridgeMesh->SetupAttachment(SecondPartHinge);
 	
+	PillarMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PillarMesh"));
+	PillarMesh->SetupAttachment(Root);
+	
 	Attachment = CreateDefaultSubobject<USceneComponent>(TEXT("Attachment"));
 	Attachment->SetupAttachment(Root);
 }

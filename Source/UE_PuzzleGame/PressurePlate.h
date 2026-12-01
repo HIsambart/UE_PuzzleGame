@@ -51,6 +51,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Component")
 	TObjectPtr<UBoxComponent> Trigger;
 	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Component")
+	TObjectPtr<UStaticMeshComponent> PillarMesh;
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Component")
 	TObjectPtr<UCableComponent> CableComp;
 
 private:

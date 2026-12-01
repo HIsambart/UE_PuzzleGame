@@ -19,6 +19,9 @@ ADoor::ADoor()
 	DoorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DoorMesh"));
 	DoorMesh->SetupAttachment(Hinge);
 	
+	PillarMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PillarMesh"));
+	PillarMesh->SetupAttachment(Root);
+	
 	Attachment = CreateDefaultSubobject<USceneComponent>(TEXT("Attachment"));
 	Attachment->SetupAttachment(Root);
 }
