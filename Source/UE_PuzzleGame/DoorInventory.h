@@ -8,6 +8,7 @@
 #include "ItemData.h"
 #include "DoorInventory.generated.h"
 
+class UWidgetComponent;
 class UItemData;
 class UInventoryComponent;
 /**
@@ -23,11 +24,14 @@ public:
 	
 	//IInteractable
 	virtual void Interact_Implementation(AActor* InteractingActor) override;
-	
+	virtual void SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive) override;
+
 protected:
 	UPROPERTY(EditAnywhere, Category = "Door|Settings")
 	TArray<UItemData*> PrerequisitesItems;
 	
 	UPROPERTY(VisibleAnywhere, Category = "Door|Components")
 	TObjectPtr<UInventoryComponent> InventoryComponent;
+	UPROPERTY(VisibleAnywhere, Category = "Door|Components")
+	TObjectPtr<UWidgetComponent> WidgetComp;
 };

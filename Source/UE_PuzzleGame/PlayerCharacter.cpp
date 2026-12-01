@@ -9,9 +9,9 @@
 #include "EnhancedInputSubsystems.h"
 #include "Grabbable.h"
 #include "Interactable.h"
-#include "InventoryComponent.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameModeBase.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/GameplayStaticsTypes.h"
 
@@ -52,6 +52,8 @@ void APlayerCharacter::BeginPlay()
 	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
+	
+	SpawnTransform = GetActorTransform();
 	
 	if (GetMesh()) { PlayerAnimInstance = Cast<UPlayerAnimInstance>(GetMesh()->GetAnimInstance()); }
 	
@@ -94,7 +96,21 @@ void APlayerCharacter::Tick(float DeltaTime)
 		Camera->SetRelativeLocation(NewPos);
 	}
 	
-	
+	AActor* ClosestActor = GetClosestInteractableActor();
+	for (auto InteractableActor : TriggerInteractableActors)
+	{
+		if (IInteractable* ActorInteractable = Cast<IInteractable>(InteractableActor))
+		{
+			if (InteractableActor == ClosestActor)
+			{
+				ActorInteractable->SetPromptVisible_Implementation(this, true);
+			}
+			else
+			{
+				ActorInteractable->SetPromptVisible_Implementation(this, false);
+			}
+		}
+	}
 }
 
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -188,19 +204,7 @@ void APlayerCharacter::ToInteract(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(4, 1.0f, FColor::Yellow, "Interact");
 	
-	float MinDistance = TNumericLimits<float>::Max();
-	AActor* ClosestActor = nullptr;
-	
-	for (AActor* Actor : TriggerInteractableActors)
-	{
-		float Distance = FVector::Dist(GetActorLocation(), Actor->GetActorLocation());
-
-		if (Distance < MinDistance)
-		{
-			MinDistance = Distance;
-			ClosestActor = Actor;
-		}
-	}
+	AActor* ClosestActor = GetClosestInteractableActor();
 	
 	if (IInteractable* ActorInteractable = Cast<IInteractable>(ClosestActor))
 	{
@@ -266,6 +270,27 @@ void APlayerCharacter::Throw()
 	}
 	PlayAnimMontage(ThrowMontage);
 }
+
+void APlayerCharacter::SetSpawnLocation(const FTransform& spawnLocation)
+{
+	SpawnTransform = spawnLocation;
+}
+
+void APlayerCharacter::FellOutOfWorld(const class UDamageType& dmgType)
+{
+	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Respawn");
+
+	UWorld* World = GetWorld();
+	AController* PlayerController = GetController();
+	if (!World || !PlayerController){ return; }
+
+	if (AGameModeBase* GM = World->GetAuthGameMode())
+	{
+		PlayerController->UnPossess();
+		GM->RestartPlayerAtTransform(PlayerController, SpawnTransform);
+		Destroy();
+	}
+};
 
 void APlayerCharacter::OnThrowMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload)
 {
@@ -354,7 +379,30 @@ UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 	if (TriggerInteractableActors.Contains(OtherActor))
 	{
 		TriggerInteractableActors.Remove(OtherActor);
+		if (IInteractable* ActorInteractable = Cast<IInteractable>(OtherActor))
+		{
+			ActorInteractable->SetPromptVisible_Implementation(this, false);
+		}
 	}
+}
+
+AActor* APlayerCharacter::GetClosestInteractableActor()
+{
+	float MinDistance = TNumericLimits<float>::Max();
+	AActor* ClosestActor = nullptr;
+	
+	for (AActor* Actor : TriggerInteractableActors)
+	{
+		float Distance = FVector::Dist(GetActorLocation(), Actor->GetActorLocation());
+
+		if (Distance < MinDistance)
+		{
+			MinDistance = Distance;
+			ClosestActor = Actor;
+		}
+	}
+	
+	return ClosestActor;
 }
 
 void APlayerCharacter::DrawThrowPreview()
