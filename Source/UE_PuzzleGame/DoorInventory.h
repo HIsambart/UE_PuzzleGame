@@ -22,6 +22,9 @@ class UE_PUZZLEGAME_API ADoorInventory : public ADoor, public IInteractable
 public:
 	ADoorInventory();
 	
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
+	
 	//IInteractable
 	virtual void Interact_Implementation(AActor* InteractingActor) override;
 	virtual void SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive) override;

@@ -5,6 +5,8 @@
 
 #include "InventoryComponent.h"
 #include "KeyData.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "Runtime/UMG/Public/Components/WidgetComponent.h"
 
 // Sets default values
@@ -33,14 +35,31 @@ void AItemKey::BeginPlay()
 		KeyMesh->SetStaticMesh(KeyData->Mesh);
 		KeyMesh->SetMaterial(0, KeyData->Material);
 	}
-	
 }
 
 // Called every frame
 void AItemKey::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	
+	// Widget Look at Camera
+	if (WidgetComp->IsVisible())
+	{
+		APlayerCameraManager* CamManager = UGameplayStatics::GetPlayerCameraManager(this, 0);
+		if (!CamManager || !WidgetComp)
+		{
+			return;
+		}
 
+		const FVector WidgetLocation = WidgetComp->GetComponentLocation();
+		const FVector CameraLocation = CamManager->GetCameraLocation();
+
+		FRotator LookRotation = UKismetMathLibrary::FindLookAtRotation(WidgetLocation, CameraLocation);
+		LookRotation.Pitch = 0.f;
+		LookRotation.Roll = 0.f;
+
+		WidgetComp->SetWorldRotation(LookRotation);
+	}
 }
 
 void AItemKey::Interact_Implementation(AActor* InteractingActor)
