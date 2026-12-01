@@ -22,6 +22,8 @@ public:
 	// IGrabbable
 	virtual void Grab_Implementation(AActor* InteractingActor, USkeletalMeshComponent* ParentTarget, FName BoneName) override;
 	virtual void Throw_Implementation(AActor* InteractingActor, FVector Direction) override;
+	
+	virtual void FellOutOfWorld(const UDamageType& DmgType) override;
 
 protected:
 	// Called when the game starts or when spawned
@@ -31,6 +33,8 @@ protected:
 	TObjectPtr<UStaticMeshComponent> CrateMesh;
 	
 private:
+	FTransform InitialTransform;
+	
 	UFUNCTION()
 	void OnMeshHit(UPrimitiveComponent* HitComponent, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);

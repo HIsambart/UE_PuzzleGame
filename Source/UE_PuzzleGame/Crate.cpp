@@ -1,9 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "Crate.h"
-
 #include "Interactable.h"
+
 
 // Sets default values
 ACrate::ACrate()
@@ -19,6 +18,8 @@ ACrate::ACrate()
 void ACrate::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	InitialTransform = GetActorTransform();
 	
 	CrateMesh->OnComponentHit.AddDynamic(this, &ACrate::OnMeshHit);
 }
@@ -59,5 +60,16 @@ UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 	if (IInteractable* InteractableActor = Cast<IInteractable>(OtherActor))
 	{
 		InteractableActor->Interact_Implementation(this);
+	}
+}
+
+void ACrate::FellOutOfWorld(const UDamageType& DmgType)
+{
+	SetActorTransform(InitialTransform, false, nullptr, ETeleportType::TeleportPhysics);
+
+	if (UPrimitiveComponent* Root = Cast<UPrimitiveComponent>(GetRootComponent()))
+	{
+		Root->SetPhysicsLinearVelocity(FVector::ZeroVector);
+		Root->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
 	}
 }
