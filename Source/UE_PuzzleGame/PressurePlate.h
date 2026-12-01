@@ -32,6 +32,8 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings", meta = (ClampMin = "0", Units = "kg"))
 	float RequiredMassKg = 30.f;
 	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings")
+	float PressSpeed = 3.f;
+	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings")
 	TObjectPtr<UMaterialInterface> MaterialTargetActive;
 	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings")
 	TObjectPtr<UMaterialInterface> MaterialTargetDisable;
@@ -39,6 +41,8 @@ protected:
 	bool bIsPressed = false;
 	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Settings")
 	float CurrentMassKg = 0.f;
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Settings")
+	float CurrentPressZ = 0.f;
 	
 	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Component")
 	TObjectPtr<USceneComponent> Root;

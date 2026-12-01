@@ -7,6 +7,7 @@
 #include "GameFramework/Actor.h"
 #include "ItemKey.generated.h"
 
+class UKeyData;
 class UItemData;
 
 UCLASS()
@@ -29,7 +30,7 @@ protected:
 	virtual void BeginPlay() override;
 	
 	UPROPERTY(EditAnywhere, Category = "ItemKey|Settings")
-	TObjectPtr<UItemData> ItemData;
+	TObjectPtr<UKeyData> KeyData;
 	
 	UPROPERTY(VisibleAnywhere, Category = "ItemKey|Components")
 	TObjectPtr<USceneComponent> Root;

@@ -41,6 +41,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
 	TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
+	TObjectPtr<UStaticMeshComponent> BaseMesh;
+	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
 	TObjectPtr<UStaticMeshComponent> BuzzerMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
     TObjectPtr<UCableComponent> CableComp;

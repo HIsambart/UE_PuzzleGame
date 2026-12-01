@@ -4,6 +4,7 @@
 #include "ItemKey.h"
 
 #include "InventoryComponent.h"
+#include "KeyData.h"
 
 // Sets default values
 AItemKey::AItemKey()
@@ -22,6 +23,12 @@ AItemKey::AItemKey()
 void AItemKey::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (KeyData)
+	{
+		KeyMesh->SetStaticMesh(KeyData->Mesh);
+		KeyMesh->SetMaterial(0, KeyData->Material);
+	}
 	
 }
 
@@ -38,7 +45,7 @@ void AItemKey::Interact_Implementation(AActor* InteractingActor)
 
 	if (ActorInventory)
 	{
-		ActorInventory->AddKey(ItemData, 1);
+		ActorInventory->AddKey(KeyData, 1);
 		Destroy();
 	}
 }

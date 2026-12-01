@@ -50,6 +50,10 @@ void APressurePlate::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	
+	const float TargetZ = bIsPressed ? -PressDepth : 0.f;
+	CurrentPressZ = FMath::FInterpTo(CurrentPressZ, TargetZ, DeltaTime, PressSpeed);
+	PlateMesh->SetRelativeLocation(FVector(0.f, 0.f, CurrentPressZ));
+	
 	if (ActivatableTarget)
 	{
 		IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget);
@@ -118,7 +122,6 @@ void APressurePlate::UpdatePressure()
 	}
 	
 	bIsPressed = bShouldBePressed;
-	PlateMesh->SetRelativeLocation(FVector(0.f, 0.f, bIsPressed ? - PressDepth : 0.f));
 	
 	if (ActivatableTarget)
 	{

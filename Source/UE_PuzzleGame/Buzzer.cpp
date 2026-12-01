@@ -14,6 +14,9 @@ ABuzzer::ABuzzer()
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);
 	
+	BaseMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BaseMesh"));
+	BaseMesh->SetupAttachment(Root);
+	
 	BuzzerMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BuzzerMesh"));
 	BuzzerMesh->SetupAttachment(Root);
 	
