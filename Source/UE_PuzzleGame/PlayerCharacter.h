@@ -57,7 +57,10 @@ public:
 	UFUNCTION()
 	void OnJumpMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
 	
-	void SetSpawnLocation (const FTransform& spawnLocation);
+	void SetSpawnLocation(const FTransform& spawnLocation);
+	
+	UFUNCTION()
+	void Respawn();
 	
 	//UFUNCTION()
 	//void OnEndJumpMoment(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
@@ -140,11 +143,11 @@ private:
 	void ToAim(const FInputActionValue& Value);
 	void ToLook(const FInputActionValue& value);
 	
-	// Methode du KillZ que j'Override afin de faire ma propre methode
-	virtual void FellOutOfWorld(const class UDamageType& dmgType) override;
-	
 	bool TraceFromCamera(float Range, FHitResult& OutHit);
 	AActor* GetClosestInteractableActor();
+	
+	// Methode du KillZ que j'Override afin de faire ma propre methode
+	virtual void FellOutOfWorld(const class UDamageType& dmgType) override;
 	
 	UFUNCTION()
 	void OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,

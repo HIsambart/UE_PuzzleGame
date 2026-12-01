@@ -32,6 +32,11 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Settings")
+	float DetectionTime = 2.f;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Settings")
+	float DetectionTimer = 0.f;
+	
 	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
 	bool bIsMoving = true;
 	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
@@ -76,8 +81,4 @@ private:
 	UFUNCTION()
 	void OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
-	
-	// void UpdatePressure();
-	// float ComputeMassOnPlate() const;
-
 };

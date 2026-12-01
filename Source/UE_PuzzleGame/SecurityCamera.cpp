@@ -2,6 +2,8 @@
 
 
 #include "SecurityCamera.h"
+
+#include "PlayerCharacter.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/Character.h"
 
@@ -43,6 +45,23 @@ void ASecurityCamera::BeginPlay()
 void ASecurityCamera::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (CharacterTarget)
+	{
+		DetectionTimer += DeltaTime;
+
+		if (DetectionTimer >= DetectionTime)
+		{
+			if (APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(CharacterTarget))
+			{
+				PlayerCharacter->Respawn();
+			}
+		}
+	}
+	else if (DetectionTimer > .0f)
+	{
+		DetectionTimer = .0f;
+	}
 
 	const float TargetPitch = bIsDisabled ? DisableAngle : 0.f;
 	CurrentPitch = FMath::FInterpConstantTo(CurrentPitch, TargetPitch, DeltaTime, DisableSpeed);

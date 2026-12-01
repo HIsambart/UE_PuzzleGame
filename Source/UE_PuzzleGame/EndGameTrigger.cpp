@@ -3,6 +3,7 @@
 
 #include "EndGameTrigger.h"
 
+#include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 
 
@@ -32,7 +33,10 @@ void AEndGameTrigger::Tick(float DeltaTime)
 void AEndGameTrigger::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex, bool bFromSweep,const FHitResult& SweepResult)
 {
-	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Red, "END GAME ! ");
-	UGameplayStatics::OpenLevel(this, FName(TEXT("MainMenu")), true);
+	if (ACharacter* Player = Cast<ACharacter>(OtherActor))
+	{
+		GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Red, "END GAME ! ");
+		UGameplayStatics::OpenLevel(this, FName(TEXT("MainMenu")), true);
+	}
 }
 

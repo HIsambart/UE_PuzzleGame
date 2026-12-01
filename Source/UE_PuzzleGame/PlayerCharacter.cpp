@@ -276,10 +276,8 @@ void APlayerCharacter::SetSpawnLocation(const FTransform& spawnLocation)
 	SpawnTransform = spawnLocation;
 }
 
-void APlayerCharacter::FellOutOfWorld(const class UDamageType& dmgType)
+void APlayerCharacter::Respawn()
 {
-	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Respawn");
-
 	UWorld* World = GetWorld();
 	AController* PlayerController = GetController();
 	if (!World || !PlayerController){ return; }
@@ -290,6 +288,13 @@ void APlayerCharacter::FellOutOfWorld(const class UDamageType& dmgType)
 		GM->RestartPlayerAtTransform(PlayerController, SpawnTransform);
 		Destroy();
 	}
+}
+
+void APlayerCharacter::FellOutOfWorld(const class UDamageType& dmgType)
+{
+	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Respawn");
+
+	Respawn();
 };
 
 void APlayerCharacter::OnThrowMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload)
