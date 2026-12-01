@@ -9,9 +9,9 @@
 #include "EnhancedInputSubsystems.h"
 #include "Grabbable.h"
 #include "Interactable.h"
-#include "InventoryComponent.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameModeBase.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/GameplayStaticsTypes.h"
 
@@ -52,6 +52,8 @@ void APlayerCharacter::BeginPlay()
 	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
+	
+	SpawnTransform = GetActorTransform();
 	
 	if (GetMesh()) { PlayerAnimInstance = Cast<UPlayerAnimInstance>(GetMesh()->GetAnimInstance()); }
 	
@@ -266,6 +268,27 @@ void APlayerCharacter::Throw()
 	}
 	PlayAnimMontage(ThrowMontage);
 }
+
+void APlayerCharacter::SetSpawnLocation (const FTransform& spawnLocation)
+{
+	SpawnTransform = spawnLocation;
+}
+
+void APlayerCharacter::FellOutOfWorld (const class UDamageType& dmgType)
+{
+	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Respawn");
+
+	UWorld* World = GetWorld();
+	AController* PlayerController = GetController();
+	if (!World || !PlayerController){ return; }
+
+	if (AGameModeBase* GM = World->GetAuthGameMode())
+	{
+		PlayerController->UnPossess();
+		GM->RestartPlayerAtTransform(PlayerController, SpawnTransform);
+		Destroy();
+	}
+};
 
 void APlayerCharacter::OnThrowMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload)
 {

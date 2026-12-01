@@ -24,6 +24,8 @@ class UE_PUZZLEGAME_API APlayerCharacter : public ACharacter
 
 public:
 	
+	
+	
 	APlayerCharacter();
 	
 	virtual void Tick(float DeltaTime) override;
@@ -55,6 +57,8 @@ public:
 	UFUNCTION()
 	void OnJumpMomentNotify(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
 	
+	void SetSpawnLocation (const FTransform& spawnLocation);
+	
 	//UFUNCTION()
 	//void OnEndJumpMoment(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
 	
@@ -62,6 +66,8 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	bool bIsAiming = false;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Spawn")
+	FTransform SpawnTransform;
 	
 	virtual void BeginPlay() override;
 
@@ -133,6 +139,9 @@ private:
 	void Throw();
 	void ToAim(const FInputActionValue& Value);
 	void ToLook(const FInputActionValue& value);
+	
+	// Methode du KillZ que j'Override afin de faire ma propre methode
+	virtual void FellOutOfWorld(const class UDamageType& dmgType) override;
 	
 	bool TraceFromCamera(float Range, FHitResult& OutHit);
 	
