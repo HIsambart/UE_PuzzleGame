@@ -96,7 +96,21 @@ void APlayerCharacter::Tick(float DeltaTime)
 		Camera->SetRelativeLocation(NewPos);
 	}
 	
-	
+	AActor* ClosestActor = GetClosestInteractableActor();
+	for (auto InteractableActor : TriggerInteractableActors)
+	{
+		if (IInteractable* ActorInteractable = Cast<IInteractable>(InteractableActor))
+		{
+			if (InteractableActor == ClosestActor)
+			{
+				ActorInteractable->SetPromptVisible_Implementation(this, true);
+			}
+			else
+			{
+				ActorInteractable->SetPromptVisible_Implementation(this, false);
+			}
+		}
+	}
 }
 
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -190,19 +204,7 @@ void APlayerCharacter::ToInteract(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(4, 1.0f, FColor::Yellow, "Interact");
 	
-	float MinDistance = TNumericLimits<float>::Max();
-	AActor* ClosestActor = nullptr;
-	
-	for (AActor* Actor : TriggerInteractableActors)
-	{
-		float Distance = FVector::Dist(GetActorLocation(), Actor->GetActorLocation());
-
-		if (Distance < MinDistance)
-		{
-			MinDistance = Distance;
-			ClosestActor = Actor;
-		}
-	}
+	AActor* ClosestActor = GetClosestInteractableActor();
 	
 	if (IInteractable* ActorInteractable = Cast<IInteractable>(ClosestActor))
 	{
@@ -269,12 +271,12 @@ void APlayerCharacter::Throw()
 	PlayAnimMontage(ThrowMontage);
 }
 
-void APlayerCharacter::SetSpawnLocation (const FTransform& spawnLocation)
+void APlayerCharacter::SetSpawnLocation(const FTransform& spawnLocation)
 {
 	SpawnTransform = spawnLocation;
 }
 
-void APlayerCharacter::FellOutOfWorld (const class UDamageType& dmgType)
+void APlayerCharacter::FellOutOfWorld(const class UDamageType& dmgType)
 {
 	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Respawn");
 
@@ -377,7 +379,30 @@ UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 	if (TriggerInteractableActors.Contains(OtherActor))
 	{
 		TriggerInteractableActors.Remove(OtherActor);
+		if (IInteractable* ActorInteractable = Cast<IInteractable>(OtherActor))
+		{
+			ActorInteractable->SetPromptVisible_Implementation(this, false);
+		}
 	}
+}
+
+AActor* APlayerCharacter::GetClosestInteractableActor()
+{
+	float MinDistance = TNumericLimits<float>::Max();
+	AActor* ClosestActor = nullptr;
+	
+	for (AActor* Actor : TriggerInteractableActors)
+	{
+		float Distance = FVector::Dist(GetActorLocation(), Actor->GetActorLocation());
+
+		if (Distance < MinDistance)
+		{
+			MinDistance = Distance;
+			ClosestActor = Actor;
+		}
+	}
+	
+	return ClosestActor;
 }
 
 void APlayerCharacter::DrawThrowPreview()

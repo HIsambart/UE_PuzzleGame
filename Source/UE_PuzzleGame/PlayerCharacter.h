@@ -144,6 +144,7 @@ private:
 	virtual void FellOutOfWorld(const class UDamageType& dmgType) override;
 	
 	bool TraceFromCamera(float Range, FHitResult& OutHit);
+	AActor* GetClosestInteractableActor();
 	
 	UFUNCTION()
 	void OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,

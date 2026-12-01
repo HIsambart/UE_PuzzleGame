@@ -30,25 +30,27 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;	
 	
-	UPROPERTY(EditAnywhere, Category = "Bridge")
+	UPROPERTY(EditAnywhere, Category = "Bridge|Settings")
 	bool bIsClose = false;
-	UPROPERTY(EditAnywhere, Category = "Bridge")
+	UPROPERTY(EditAnywhere, Category = "Bridge|Settings")
 	float CloseAngle = 0.f;
-	UPROPERTY(EditAnywhere, Category = "Bridge")
+	UPROPERTY(EditAnywhere, Category = "Bridge|Settings")
 	float CloseSpeed = 3.f;
-	UPROPERTY(VisibleAnywhere, Category = "Bridge")
+	UPROPERTY(VisibleAnywhere, Category = "Bridge|Settings")
 	float CurrentPitch = 0.f;
 	
-	UPROPERTY(VisibleAnywhere, Category = "Bridge")
+	UPROPERTY(VisibleAnywhere, Category = "Bridge|Components")
 	TObjectPtr<USceneComponent> Root;
-	UPROPERTY(VisibleAnywhere, Category = "Bridge")
+	UPROPERTY(VisibleAnywhere, Category = "Bridge|Components")
 	TObjectPtr<USceneComponent> FirstPartHinge;
-	UPROPERTY(VisibleAnywhere, Category = "Bridge")
+	UPROPERTY(VisibleAnywhere, Category = "Bridge|Components")
 	TObjectPtr<UStaticMeshComponent> FirstPartBridgeMesh;
-	UPROPERTY(VisibleAnywhere, Category = "Bridge")
+	UPROPERTY(VisibleAnywhere, Category = "Bridge|Components")
 	TObjectPtr<USceneComponent> SecondPartHinge;
-	UPROPERTY(VisibleAnywhere, Category = "Bridge")
+	UPROPERTY(VisibleAnywhere, Category = "Bridge|Components")
 	TObjectPtr<UStaticMeshComponent> SecondPartBridgeMesh;
-	UPROPERTY(VisibleAnywhere, Category = "Bridge")
+	UPROPERTY(VisibleAnywhere, Category = "Bridge|Components")
+	TObjectPtr<UStaticMeshComponent> PillarMesh;
+	UPROPERTY(VisibleAnywhere, Category = "Bridge|Components")
 	TObjectPtr<USceneComponent> Attachment;
 };

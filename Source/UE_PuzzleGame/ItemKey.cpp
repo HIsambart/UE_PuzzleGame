@@ -4,6 +4,8 @@
 #include "ItemKey.h"
 
 #include "InventoryComponent.h"
+#include "KeyData.h"
+#include "Runtime/UMG/Public/Components/WidgetComponent.h"
 
 // Sets default values
 AItemKey::AItemKey()
@@ -16,12 +18,21 @@ AItemKey::AItemKey()
 	
 	KeyMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("KeyMesh"));
 	KeyMesh->SetupAttachment(Root);
+	
+	WidgetComp = CreateDefaultSubobject<UWidgetComponent>(TEXT("WidgetComp"));
+	WidgetComp->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
 void AItemKey::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (KeyData)
+	{
+		KeyMesh->SetStaticMesh(KeyData->Mesh);
+		KeyMesh->SetMaterial(0, KeyData->Material);
+	}
 	
 }
 
@@ -38,7 +49,12 @@ void AItemKey::Interact_Implementation(AActor* InteractingActor)
 
 	if (ActorInventory)
 	{
-		ActorInventory->AddKey(ItemData, 1);
+		ActorInventory->AddKey(KeyData, 1);
 		Destroy();
 	}
+}
+
+void AItemKey::SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive)
+{
+	WidgetComp->SetVisibility(IsActive);
 }

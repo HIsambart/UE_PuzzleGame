@@ -16,6 +16,6 @@ class UE_PUZZLEGAME_API UItemData : public UPrimaryDataAsset
 	GENERATED_BODY()
 	
 public:
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ItemData")
-	FText DisplayName;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ItemData|Settings")
+	FText Name;
 };

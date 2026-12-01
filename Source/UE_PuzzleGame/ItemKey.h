@@ -7,6 +7,8 @@
 #include "GameFramework/Actor.h"
 #include "ItemKey.generated.h"
 
+class UWidgetComponent;
+class UKeyData;
 class UItemData;
 
 UCLASS()
@@ -23,16 +25,19 @@ public:
 	
 	//IInteractable
 	virtual void Interact_Implementation(AActor* InteractingActor) override;
+	virtual void SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive) override;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
 	UPROPERTY(EditAnywhere, Category = "ItemKey|Settings")
-	TObjectPtr<UItemData> ItemData;
+	TObjectPtr<UKeyData> KeyData;
 	
 	UPROPERTY(VisibleAnywhere, Category = "ItemKey|Components")
 	TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere, Category = "ItemKey|Components")
 	TObjectPtr<UStaticMeshComponent> KeyMesh;
+	UPROPERTY(VisibleAnywhere, Category = "ItemKey|Components")
+	TObjectPtr<UWidgetComponent> WidgetComp;
 };

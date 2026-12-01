@@ -31,6 +31,9 @@ APressurePlate::APressurePlate()
 	Trigger->SetRelativeLocation(FVector(0.f, 0.f, 20.f));
 	Trigger->SetCollisionProfileName(TEXT("Trigger"));
 	
+	PillarMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PillarMesh"));
+	PillarMesh->SetupAttachment(Root);
+	
 	CableComp = CreateDefaultSubobject<UCableComponent>(TEXT("CableComp"));
 	CableComp->SetupAttachment(Root);
 	CableComp->EndLocation = FVector::ZeroVector;
@@ -49,6 +52,10 @@ void APressurePlate::BeginPlay()
 void APressurePlate::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	
+	const float TargetZ = bIsPressed ? -PressDepth : 0.f;
+	CurrentPressZ = FMath::FInterpTo(CurrentPressZ, TargetZ, DeltaTime, PressSpeed);
+	PlateMesh->SetRelativeLocation(FVector(0.f, 0.f, CurrentPressZ));
 	
 	if (ActivatableTarget)
 	{
@@ -118,7 +125,6 @@ void APressurePlate::UpdatePressure()
 	}
 	
 	bIsPressed = bShouldBePressed;
-	PlateMesh->SetRelativeLocation(FVector(0.f, 0.f, bIsPressed ? - PressDepth : 0.f));
 	
 	if (ActivatableTarget)
 	{

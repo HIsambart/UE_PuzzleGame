@@ -7,6 +7,7 @@
 #include "GameFramework/Actor.h"
 #include "Buzzer.generated.h"
 
+class UWidgetComponent;
 class UCableComponent;
 class IActivatable;
 
@@ -24,6 +25,7 @@ public:
 	
 	//IInteractable
 	virtual void Interact_Implementation(AActor* InteractingActor) override;
+	virtual void SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive) override;
 
 protected:
 	// Called when the game starts or when spawned
@@ -41,9 +43,13 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
 	TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
+	TObjectPtr<UStaticMeshComponent> BaseMesh;
+	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
 	TObjectPtr<UStaticMeshComponent> BuzzerMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
     TObjectPtr<UCableComponent> CableComp;
+	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Components")
+	TObjectPtr<UWidgetComponent> WidgetComp;
 	
 private:
 	float LastInteractTime = -1000.f;

@@ -3,6 +3,7 @@
 
 #include "DoorInventory.h"
 #include "InventoryComponent.h"
+#include "Components/WidgetComponent.h"
 
 
 ADoorInventory::ADoorInventory()
@@ -10,6 +11,9 @@ ADoorInventory::ADoorInventory()
 	PrimaryActorTick.bCanEverTick = true;
 	
 	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
+	
+	WidgetComp = CreateDefaultSubobject<UWidgetComponent>(TEXT("WidgetComp"));
+	WidgetComp->SetupAttachment(Root);
 }
 
 void ADoorInventory::Interact_Implementation(AActor* InteractingActor)
@@ -33,4 +37,9 @@ void ADoorInventory::Interact_Implementation(AActor* InteractingActor)
 	}
 	
 	bIsOpen = true;
+}
+
+void ADoorInventory::SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive)
+{
+	WidgetComp->SetVisibility(IsActive);
 }
