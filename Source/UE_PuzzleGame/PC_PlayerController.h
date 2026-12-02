@@ -17,7 +17,7 @@ class UE_PUZZLEGAME_API APC_PlayerController : public APlayerController
 	
 protected:
 	virtual void BeginPlay() override;
-	virtual void SetupInputComponent() override;
+	// virtual void SetupInputComponent() override;
 	
 private:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input", meta = (AllowPrivateAccess = "true"))

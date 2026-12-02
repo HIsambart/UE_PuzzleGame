@@ -2,9 +2,8 @@
 
 
 #include "InventoryComponent.h"
-
-#include "ItemData.h"
 #include "GameFramework/PlayerState.h"
+
 
 // Sets default values for this component's properties
 UInventoryComponent::UInventoryComponent()
@@ -18,7 +17,7 @@ UInventoryComponent::UInventoryComponent()
 void UInventoryComponent::AddKey(UItemData* ItemData, int Amount)
 {	
 	Inventory.FindOrAdd(ItemData) += Amount;
-	// OnKeyAdded.Broadcast(KeyTag);
+	OnInventoryChanged.Broadcast();
 }
 
 void UInventoryComponent::RemoveKey(UItemData* ItemData, int Amount)
@@ -37,6 +36,7 @@ void UInventoryComponent::RemoveKey(UItemData* ItemData, int Amount)
 			Inventory[ItemData] = CurrentAmount;
 		}
 	}
+	OnInventoryChanged.Broadcast();
 }
 
 bool UInventoryComponent::HasKey(UItemData* ItemData) const

@@ -18,4 +18,6 @@ class UE_PUZZLEGAME_API UItemData : public UPrimaryDataAsset
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ItemData|Settings")
 	FText Name;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ItemData|Settings")
+	TObjectPtr<UTexture2D> Sprite;
 };
