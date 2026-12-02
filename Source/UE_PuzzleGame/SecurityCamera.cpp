@@ -4,7 +4,6 @@
 #include "SecurityCamera.h"
 
 #include "PlayerCharacter.h"
-#include "Components/BoxComponent.h"
 #include "GameFramework/Character.h"
 
 
@@ -23,11 +22,9 @@ ASecurityCamera::ASecurityCamera()
 	SecurityCameraMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlateMesh"));
 	SecurityCameraMesh->SetupAttachment(Hinge);
 	
-	Trigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Trigger"));
-	Trigger->SetupAttachment(Hinge);
-	Trigger->SetBoxExtent(FVector(50.f, 50.f, 50.f));
-	Trigger->SetRelativeLocation(FVector(25.f, 0.f, 0.f));
-	Trigger->SetCollisionProfileName(TEXT("Trigger"));
+	TriggerMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TriggerMesh"));
+	TriggerMesh->SetupAttachment(Hinge);
+	TriggerMesh->SetCollisionProfileName(TEXT("Trigger"));
 	
 	Attachment = CreateDefaultSubobject<USceneComponent>(TEXT("Attachment"));
 	Attachment->SetupAttachment(Root);
@@ -38,15 +35,19 @@ void ASecurityCamera::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	Trigger->OnComponentBeginOverlap.AddDynamic(this, &ASecurityCamera::OnTriggerBeginOverlap);
-	Trigger->OnComponentEndOverlap.AddDynamic(this, &ASecurityCamera::OnTriggerEndOverlap);
+	TriggerMesh->OnComponentBeginOverlap.AddDynamic(this, &ASecurityCamera::OnTriggerBeginOverlap);
+	TriggerMesh->OnComponentEndOverlap.AddDynamic(this, &ASecurityCamera::OnTriggerEndOverlap);
+	
+	MaterialTriggerMesh = TriggerMesh->CreateDynamicMaterialInstance(0, TriggerMesh->GetMaterial(0));
+	if (MaterialTriggerMesh) MaterialTriggerMesh->GetVectorParameterValue(FName("Base_Color"), BaseColor);
 }
 
 void ASecurityCamera::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	if (CharacterTarget)
+	
+	// Detection
+	if (CharacterTarget && !bIsDisabled)
 	{
 		DetectionTimer += DeltaTime;
 
@@ -62,7 +63,8 @@ void ASecurityCamera::Tick(float DeltaTime)
 	{
 		DetectionTimer = .0f;
 	}
-
+	
+	// Movement
 	const float TargetPitch = bIsDisabled ? DisableAngle : 0.f;
 	CurrentPitch = FMath::FInterpConstantTo(CurrentPitch, TargetPitch, DeltaTime, DisableSpeed);
 
@@ -83,13 +85,14 @@ void ASecurityCamera::Tick(float DeltaTime)
 	NewRotation.Yaw = CurrentYaw;
 	Hinge->SetRelativeRotation(NewRotation);
 
-	if (!bIsDisabled && CharacterTarget)
-	{
-		const FVector StartLocation = GetActorLocation() + FVector::UpVector * 10.f;
-		const FVector EndLocation = CharacterTarget->GetActorLocation();
-		DrawDebugLine(GetWorld(), StartLocation, EndLocation, FColor::Red, 
-			false, -1.0f, 0, 3.0f);
-	}
+	// // Debug
+	// if (!bIsDisabled && CharacterTarget)
+	// {
+	// 	const FVector StartLocation = GetActorLocation() + FVector::UpVector * 10.f;
+	// 	const FVector EndLocation = CharacterTarget->GetActorLocation();
+	// 	DrawDebugLine(GetWorld(), StartLocation, EndLocation, FColor::Red, 
+	// 		false, -1.0f, 0, 3.0f);
+	// }
 }
 
 void ASecurityCamera::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
@@ -98,6 +101,8 @@ UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHi
 	if (ACharacter* Character = Cast<ACharacter>(OtherActor))
 	{
 		CharacterTarget = Character;
+		
+		if (MaterialTriggerMesh) MaterialTriggerMesh->SetVectorParameterValue(FName("Base_Color"), DetectionColor);
 	}
 }
 
@@ -109,6 +114,8 @@ UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 		if (CharacterTarget == Character)
 		{
 			CharacterTarget = nullptr;
+			
+			if (MaterialTriggerMesh) MaterialTriggerMesh->SetVectorParameterValue(FName("Base_Color"), BaseColor);
 		}
 	}
 }

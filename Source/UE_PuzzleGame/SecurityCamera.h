@@ -36,6 +36,10 @@ protected:
 	float DetectionTime = 2.f;
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Settings")
 	float DetectionTimer = 0.f;
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Settings")
+	FLinearColor BaseColor = FLinearColor(0.f, 0.f, 0.f, 1.f);
+	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Settings")
+	FLinearColor DetectionColor = FLinearColor(1.f, 0.f, 0.f, 1.f);
 	
 	UPROPERTY(EditAnywhere, Category = "SecurityCamera|Movement")
 	bool bIsMoving = true;
@@ -68,11 +72,14 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
 	TObjectPtr<UStaticMeshComponent> SecurityCameraMesh;
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
-	TObjectPtr<UBoxComponent> Trigger;
+	TObjectPtr<UStaticMeshComponent> TriggerMesh;
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Components")
 	TObjectPtr<USceneComponent> Attachment;
 
 private:
+	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Materials")
+	TObjectPtr<UMaterialInstanceDynamic> MaterialTriggerMesh;
+	
 	UFUNCTION()
 	void OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, 
