@@ -123,16 +123,19 @@ UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 void ASecurityCamera::Activate_Implementation(AActor* InteractingActor)
 {
 	bIsDisabled = true;
+	TriggerMesh->SetVisibility(!bIsDisabled);
 }
 
 void ASecurityCamera::Disable_Implementation(AActor* InteractingActor)
 {
 	bIsDisabled = false;
+	TriggerMesh->SetVisibility(!bIsDisabled);
 }
 
 void ASecurityCamera::Invert_Implementation(AActor* InteractingActor)
 {
 	bIsDisabled = !bIsDisabled;
+	TriggerMesh->SetVisibility(!bIsDisabled);
 }
 
 bool ASecurityCamera::GetState_Implementation()

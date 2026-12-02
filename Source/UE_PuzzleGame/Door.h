@@ -33,7 +33,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Door|Settings")
 	bool bIsOpen = false;
 	UPROPERTY(EditAnywhere, Category = "Door|Settings")
-	float OpenAngle = 90.f;
+	float OpenAngle = -90.f;
 	UPROPERTY(EditAnywhere, Category = "Door|Settings")
 	float OpenSpeed = 3.f;
 	UPROPERTY(VisibleAnywhere, Category = "Door|Settings")
