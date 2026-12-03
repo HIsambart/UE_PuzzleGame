@@ -147,3 +147,15 @@ USceneComponent* ASecurityCamera::GetAttachment_Implementation()
 {
 	return Attachment;
 }
+
+void ASecurityCamera::OnActorLoaded_Implementation()
+{
+	TriggerMesh->SetVisibility(!bIsDisabled);
+
+	if (bIsDisabled)
+	{
+		FRotator NewRotation = Hinge->GetRelativeRotation();
+		NewRotation.Pitch = DisableAngle;
+		Hinge->SetRelativeRotation(NewRotation);
+	}
+}

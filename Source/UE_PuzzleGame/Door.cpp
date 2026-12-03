@@ -75,5 +75,10 @@ USceneComponent* ADoor::GetAttachment_Implementation()
 
 void ADoor::OnActorLoaded_Implementation()
 {
+	CurrentYaw = bIsOpen ? OpenAngle : 0.f;
 	
+	if (bIsOpen)
+	{
+		Hinge->SetRelativeRotation(FRotator(0.f, OpenAngle, 0.f));
+	}
 }

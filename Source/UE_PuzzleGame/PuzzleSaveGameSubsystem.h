@@ -16,10 +16,6 @@ class UE_PUZZLEGAME_API UPuzzleSaveGameSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 	
 public:
-	// // Renvoie true si c'est un nouveau record
-	// bool SubmitRunTime(float Time);
-	// float GetBestTime() const;
-
 	// Appelée une fois, à la création de la GameInstance
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	void SaveProgress();
@@ -33,8 +29,9 @@ private:
 	// UPROPERTY : sans lui, le garbage collector détruirait l'objet
 	UPROPERTY()
 	TObjectPtr<UPuzzleSaveGame> CurrentSave;
-	// Vrai entre F9 et le moment où le nouveau niveau est prêt :
-	// "une sauvegarde attend d'être appliquée"
+	UPROPERTY()
+	FString CurrentLevelName;
+	// Vrai entre F9 et le moment où le nouveau niveau est prêt : "une sauvegarde attend d'être appliquée"
 	bool bPendingLoad = false;
 	
 	void WriteToDisk();

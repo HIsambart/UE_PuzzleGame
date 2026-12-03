@@ -4,13 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "Activatable.h"
+#include "SaveableActor.h"
 #include "GameFramework/Actor.h"
 #include "SecurityCamera.generated.h"
 
 class UBoxComponent;
 
 UCLASS()
-class UE_PUZZLEGAME_API ASecurityCamera : public AActor, public IActivatable
+class UE_PUZZLEGAME_API ASecurityCamera : public AActor, public IActivatable, public ISaveableActor
 {
 	GENERATED_BODY()
 	
@@ -27,6 +28,9 @@ public:
 	virtual void Invert_Implementation(AActor* InteractingActor) override;
 	virtual bool GetState_Implementation() override;
 	virtual USceneComponent* GetAttachment_Implementation() override;
+	
+	// ISaveable
+	virtual void OnActorLoaded_Implementation() override;
 
 protected:
 	// Called when the game starts or when spawned
@@ -58,7 +62,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Movement")
 	float CurrentPitch = 0.f;
 	
-	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Detection")
+	UPROPERTY(SaveGame, VisibleAnywhere, Category = "SecurityCamera|Detection")
 	bool bIsDisabled = false;
 	UPROPERTY(VisibleAnywhere, Category = "SecurityCamera|Detection")
 	TObjectPtr<ACharacter> CharacterTarget;

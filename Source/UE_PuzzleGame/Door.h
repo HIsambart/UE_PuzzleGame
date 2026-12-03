@@ -34,7 +34,7 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
-	UPROPERTY(EditAnywhere, Category = "Door|Settings")
+	UPROPERTY(SaveGame, EditAnywhere, Category = "Door|Settings")
 	bool bIsOpen = false;
 	UPROPERTY(EditAnywhere, Category = "Door|Settings")
 	float OpenAngle = -90.f;

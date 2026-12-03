@@ -69,6 +69,7 @@ void AItemKey::Interact_Implementation(AActor* InteractingActor)
 	if (ActorInventory)
 	{
 		ActorInventory->AddKey(KeyData, 1);
+		bIsCollected = true;
 		Destroy();
 	}
 }
@@ -76,4 +77,12 @@ void AItemKey::Interact_Implementation(AActor* InteractingActor)
 void AItemKey::SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive)
 {
 	WidgetComp->SetVisibility(IsActive);
+}
+
+void AItemKey::OnActorLoaded_Implementation()
+{
+	if (bIsCollected)
+	{
+		Destroy();
+	}
 }

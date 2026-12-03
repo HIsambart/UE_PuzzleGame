@@ -43,6 +43,8 @@ void ACheckPoint::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AAct
 	
 		PlayerCharacter->SetSpawnLocation(CheckpointTransform);
 	
+		bWasTaked = true;
+		
 		if (UGameInstance* GameInstance = GetGameInstance())
 		{
 			if (UPuzzleSaveGameSubsystem* SaveGameInstance = GameInstance->GetSubsystem<UPuzzleSaveGameSubsystem>())
@@ -50,8 +52,10 @@ void ACheckPoint::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AAct
 				SaveGameInstance->SaveProgress();
 			}
 		}
-	
-		bWasTaked = true;
 	}
 }
 
+void ACheckPoint::OnActorLoaded_Implementation()
+{
+	
+}
