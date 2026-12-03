@@ -16,5 +16,9 @@ class UE_PUZZLEGAME_API UInventoryWidget : public UUserWidget
 	
 protected:
 	void NativeConstruct() override;
+	void FindInventory();
 	void OnInventoryChanged();
+
+private:
+	FTimerHandle InventoryBindTimerHandle;
 };
