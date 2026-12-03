@@ -44,6 +44,8 @@ public:
 	UPROPERTY()
 	bool bHasProgress = false;
 	UPROPERTY()
+	FName LevelName;
+	UPROPERTY()
 	FCharacterSaveData SavedCharacter;
 	UPROPERTY()
 	TArray<FActorSaveData> SavedActors;

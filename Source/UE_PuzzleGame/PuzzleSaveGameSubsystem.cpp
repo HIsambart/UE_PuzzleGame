@@ -23,18 +23,19 @@
 namespace
 {
 	// Un seul endroit où le nom du slot est écrit
-	const FString SlotName = TEXT("LabyrinthGame");
+	const FString SlotName = TEXT("PuzzleGame_");
 	constexpr int32 UserIndex = 0; // Numero user, utilisé par les consoles, 0 sur PC
 }
 
 void UPuzzleSaveGameSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
+	CurrentLevelName = UGameplayStatics::GetCurrentLevelName(GetWorld());
 	
 	// 1. Une sauvegarde existe : on la relit
-	if (UGameplayStatics::DoesSaveGameExist(SlotName, UserIndex))
+	if (UGameplayStatics::DoesSaveGameExist(SlotName + CurrentLevelName, UserIndex))
 	{
-		CurrentSave = Cast<UPuzzleSaveGame>(UGameplayStatics::LoadGameFromSlot(SlotName, UserIndex));
+		CurrentSave = Cast<UPuzzleSaveGame>(UGameplayStatics::LoadGameFromSlot(SlotName + CurrentLevelName, UserIndex));
 	}
 	
 	// 2. Pas de sauvegarde, ou fichier illisible : on part d'une sauvegarde vide
@@ -49,7 +50,7 @@ void UPuzzleSaveGameSubsystem::WriteToDisk()
 	FAsyncSaveGameToSlotDelegate SavedDelegate;
 	SavedDelegate.BindUObject(this, &UPuzzleSaveGameSubsystem::HandleSaveCompleted);
 
-	UGameplayStatics::AsyncSaveGameToSlot(CurrentSave, SlotName, UserIndex, SavedDelegate);
+	UGameplayStatics::AsyncSaveGameToSlot(CurrentSave, SlotName + CurrentLevelName, UserIndex, SavedDelegate);
 }
 
 void UPuzzleSaveGameSubsystem::HandleSaveCompleted(const FString& InSlotName, const int32 InUserIndex, bool bSuccess)
@@ -74,25 +75,6 @@ void UPuzzleSaveGameSubsystem::HandleSaveCompleted(const FString& InSlotName, co
 	}
 }
 
-// // Appelée par ALabyrinthGameMode::OnPlayerReachedExit, à la victoire.
-// // Time est calculé par le GameState (GetElapsedTime, TP 4).
-// // Renvoie true si c'est un nouveau record, pour le message du GameMode.
-// bool UPuzzleSaveGameSubsystem::SubmitRunTime(float Time)
-// {
-// 	const bool bIsRecord = CurrentSave->BestTime <= 0.f || Time < CurrentSave->BestTime;
-// 	if (bIsRecord)
-// 	{
-// 		CurrentSave->BestTime = Time;
-// 		WriteToDisk();
-// 	}
-// 	return bIsRecord;
-// }
-//
-// float UPuzzleSaveGameSubsystem::GetBestTime() const
-// {
-// 	return CurrentSave->BestTime;
-// }
-
 void UPuzzleSaveGameSubsystem::SaveProgress()
 {
 	// 1. Retrouver le joueur : le monde, puis son PlayerController, puis le pawn qu'il contrôle.
@@ -108,35 +90,9 @@ void UPuzzleSaveGameSubsystem::SaveProgress()
 		return;
 	}
 	
-	// // 2. Copier les valeurs dans l'objet de sauvegarde en mémoire (CurrentSave).
-	// // On ne garde pas Megan elle-même (elle sera détruite avec le niveau),
-	// // seulement les valeurs qui permettront de la replacer.
-	// // Indique à F9 qu'une partie a déjà été sauvegardée 
-	// CurrentSave->bHasProgress = true;
-	// // true : retire le préfixe UEDPIE_0_ ajouté par l'éditeur.
-	// // Au Play dans l'éditeur, le niveau joué est une copie nommée "UEDPIE_0_Labyrinthe" :
-	// // sans ce true, OpenLevel chercherait un niveau qui n'existe pas.
-	// CurrentSave->LevelName = FName(*UGameplayStatics::GetCurrentLevelName(World, true));
-	// // Position, rotation et échelle de Megan, en une seule valeur
-	// CurrentSave->PlayerTransform = Pawn->GetActorTransform();
-	// // Direction de la caméra : elle appartient au PlayerController, pas à Megan (TD 1, 5.3)
-	// CurrentSave->ControlRotation = PlayerController->GetControlRotation();
-	//
-	// // 3. Le temps écoulé, calculé par le GameState (TP 4)
-	// if (const ALabyrinthGameState* GameState = World->GetGameState<ALabyrinthGameState>())
-	// {
-	// 	CurrentSave->ElapsedTime = GameState->GetElapsedTime();
-	// }
-	// // Les clés, trouvées où que soit l'inventaire (pawn ou PlayerState, TP 5).
-	// // GetKeys renvoie une référence, mais le = fait une copie :
-	// // la sauvegarde garde sa propre version des clés.
-	// if (const UInventoryComponent* Inventory = UInventoryComponent::FindInventory(Pawn))
-	// {
-	// 	CurrentSave->Keys = Inventory->GetKeys();
-	// }
-	
 	// 2. Sauvegarder la partie
 	CurrentSave->bHasProgress = true;
+	CurrentSave->LevelName = FName(UGameplayStatics::GetCurrentLevelName(World));
 	
 	// 3. Sauvegarder le character
 	CurrentSave->SavedCharacter.CharacterName = Pawn->GetFName();
@@ -158,7 +114,7 @@ void UPuzzleSaveGameSubsystem::LoadProgress()
 {
 	bPendingLoad = false;
 
-	if (!UGameplayStatics::DoesSaveGameExist(SlotName, UserIndex))
+	if (!UGameplayStatics::DoesSaveGameExist(SlotName + CurrentLevelName, UserIndex))
 	{
 		UE_LOGFMT(LogTemp, Log, "LoadProgress : aucun fichier de sauvegarde trouvé sur le disque");
 		return;
@@ -166,7 +122,7 @@ void UPuzzleSaveGameSubsystem::LoadProgress()
 	
 	// On relit le disque : on veut la dernière sauvegarde, pas l'état en mémoire
 	UPuzzleSaveGame* Loaded = Cast<UPuzzleSaveGame>(
-		UGameplayStatics::LoadGameFromSlot(SlotName, UserIndex));
+		UGameplayStatics::LoadGameFromSlot(SlotName + CurrentLevelName, UserIndex));
 	
 	// Pas de fichier, fichier illisible, ou seulement un record sans partie en cours
 	if (!Loaded || !Loaded->bHasProgress)
@@ -181,15 +137,10 @@ void UPuzzleSaveGameSubsystem::LoadProgress()
 	// On ne peut pas l'appliquer tout de suite : le niveau va être détruit.
 	// On note qu'elle est en attente, pour ApplyPendingLoad (3.5).
 	bPendingLoad = true;
-	
-	// // Recharge un niveau neuf. Le subsystem, lui, survit : il retrouvera
-	// // bPendingLoad quand le GameMode du nouveau niveau démarrera.
-	// UGameplayStatics::OpenLevel(GetGameInstance(), CurrentSave->LevelName);
 }
 
 void UPuzzleSaveGameSubsystem::ApplyPendingLoad()
 {
-	// if (!bPendingLoad) return 0.0;
 	if (!bPendingLoad || !CurrentSave || !CurrentSave->bHasProgress)
 	{
 		bPendingLoad = false;
@@ -210,16 +161,8 @@ void UPuzzleSaveGameSubsystem::ApplyPendingLoad()
 	
 	bPendingLoad = false;
 	
-	// if (APlayerState* PS = MyPlayer->GetPlayerState())
-	// {
-	// 	AMeganState* MS = Cast<AMeganState>(PS);
-	// 	MS->Inventory->Keys = CurrentSave->Keys;
-	// }	
-	
 	GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Green,
 			FString::Printf(TEXT("LOAD PROGESS")));
-	
-	// return CurrentSave->ElapsedTime;
 }
 
 void UPuzzleSaveGameSubsystem::SaveLevelState()
