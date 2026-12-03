@@ -46,6 +46,8 @@ void APressurePlate::BeginPlay()
 	
 	Trigger->OnComponentBeginOverlap.AddDynamic(this, &APressurePlate::OnTriggerBeginOverlap);
 	Trigger->OnComponentEndOverlap.AddDynamic(this, &APressurePlate::OnTriggerEndOverlap);
+	
+	MaterialCableMesh = CableComp->CreateDynamicMaterialInstance(0, CableComp->GetMaterial(0));
 }
 
 // Called every frame
@@ -65,11 +67,11 @@ void APressurePlate::Tick(float DeltaTime)
 		
 		if (ActivatableInterface->GetState_Implementation())
 		{
-			CableComp->SetMaterial(0, MaterialTargetActive);
+			if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsActive);
 		}
 		else
 		{
-			CableComp->SetMaterial(0, MaterialTargetDisable);
+			if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsDisable);
 		}
 		
 		const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());

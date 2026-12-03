@@ -84,15 +84,6 @@ void ASecurityCamera::Tick(float DeltaTime)
 	NewRotation.Pitch = CurrentPitch;
 	NewRotation.Yaw = CurrentYaw;
 	Hinge->SetRelativeRotation(NewRotation);
-
-	// // Debug
-	// if (!bIsDisabled && CharacterTarget)
-	// {
-	// 	const FVector StartLocation = GetActorLocation() + FVector::UpVector * 10.f;
-	// 	const FVector EndLocation = CharacterTarget->GetActorLocation();
-	// 	DrawDebugLine(GetWorld(), StartLocation, EndLocation, FColor::Red, 
-	// 		false, -1.0f, 0, 3.0f);
-	// }
 }
 
 void ASecurityCamera::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,

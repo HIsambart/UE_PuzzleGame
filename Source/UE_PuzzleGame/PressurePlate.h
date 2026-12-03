@@ -34,9 +34,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings")
 	float PressSpeed = 3.f;
 	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings")
-	TObjectPtr<UMaterialInterface> MaterialTargetActive;
+	FLinearColor ColorTargetIsActive = FLinearColor(0.f, 1.f, 0.f, 1.f);
 	UPROPERTY(EditAnywhere, Category = "PressurePlate|Settings")
-	TObjectPtr<UMaterialInterface> MaterialTargetDisable;
+	FLinearColor ColorTargetIsDisable = FLinearColor(1.f, 0.f, 0.f, 1.f);
 	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Settings")
 	bool bIsPressed = false;
 	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Settings")
@@ -56,6 +56,9 @@ protected:
 	TObjectPtr<UCableComponent> CableComp;
 
 private:
+	UPROPERTY(VisibleAnywhere, Category = "PressurePlate|Materials")
+	TObjectPtr<UMaterialInstanceDynamic> MaterialCableMesh;
+	
 	UFUNCTION()
 	void OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, 

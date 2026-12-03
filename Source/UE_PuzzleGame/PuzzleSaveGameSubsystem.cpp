@@ -155,6 +155,9 @@ void UPuzzleSaveGameSubsystem::ApplyPendingLoad()
 	UWorld* World = GetWorld();
 	APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
 	APawn* Pawn = PlayerController ? PlayerController->GetPawn() :nullptr;
+	APS_Player* PlayerState = Pawn ? Cast<APS_Player>(Pawn->GetPlayerState()) :nullptr;
+	
+	PlayerState->SpawnTransform = CurrentSave->SavedCharacter.PlayerSpawnTransform;
 	
 	UInventoryComponent::FindInventory(Pawn)->Inventory = CurrentSave->SavedCharacter.PlayerInventory;
 	

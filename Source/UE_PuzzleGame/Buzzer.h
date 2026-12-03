@@ -36,9 +36,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
 	float InteractCooldown = 1.f;
 	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
-	TObjectPtr<UMaterialInterface> MaterialTargetActive;
+	FLinearColor ColorTargetIsActive = FLinearColor(0.f, 1.f, 0.f, 1.f);
 	UPROPERTY(EditAnywhere, Category = "Buzzer|Settings")
-	TObjectPtr<UMaterialInterface> MaterialTargetDisable;
+	FLinearColor ColorTargetIsDisable = FLinearColor(1.f, 0.f, 0.f, 1.f);
 
 	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Component")
 	TObjectPtr<USceneComponent> Root;
@@ -52,6 +52,9 @@ protected:
 	TObjectPtr<UWidgetComponent> WidgetComp;
 	
 private:
+	UPROPERTY(VisibleAnywhere, Category = "Buzzer|Materials")
+	TObjectPtr<UMaterialInstanceDynamic> MaterialCableMesh;
+	
 	float LastInteractTime = -1000.f;
 	
 	void AttachCableEndToActor(AActor* TargetActor, FName ComponentName);
