@@ -35,6 +35,8 @@ void AEndGameTrigger::Tick(float DeltaTime)
 void AEndGameTrigger::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex, bool bFromSweep,const FHitResult& SweepResult)
 {
+	if (bWasTaked) return;
+	
 	if (APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(OtherActor))
 	{
 		GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Red, "END GAME ! ");
@@ -43,6 +45,8 @@ void AEndGameTrigger::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,
 		CheckpointTransform.SetLocation(GetActorLocation());
 	
 		PlayerCharacter->SetSpawnLocation(CheckpointTransform);
+		
+		bWasTaked = true;
 		
 		if (UGameInstance* GameInstance = GetGameInstance())
 		{
@@ -56,3 +60,7 @@ void AEndGameTrigger::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	}
 }
 
+void AEndGameTrigger::OnActorLoaded_Implementation()
+{
+	
+}
