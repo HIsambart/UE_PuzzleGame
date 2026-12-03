@@ -2,6 +2,8 @@
 
 
 #include "PuzzleSaveGameSubsystem.h"
+
+#include "Crate.h"
 #include "PuzzleSaveGame.h"
 #include "Kismet/GameplayStatics.h"
 #include "InventoryComponent.h"
@@ -232,6 +234,12 @@ void UPuzzleSaveGameSubsystem::SaveLevelState()
 		{
 			continue;
 		}
+		
+		if (ACrate* Crate = Cast<ACrate>(Actor))
+		{
+			Crate->PrepareSaveData();
+		}
+		
 		FActorSaveData& Data = CurrentSave->SavedActors.AddDefaulted_GetRef();
 		Data.ActorName = Actor->GetFName();
 		

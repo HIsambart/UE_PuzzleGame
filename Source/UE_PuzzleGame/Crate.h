@@ -4,11 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Grabbable.h"
+#include "SaveableActor.h"
 #include "GameFramework/Actor.h"
 #include "Crate.generated.h"
 
 UCLASS()
-class UE_PUZZLEGAME_API ACrate : public AActor, public IGrabbable
+class UE_PUZZLEGAME_API ACrate : public AActor, public IGrabbable, public ISaveableActor
 {
 	GENERATED_BODY()
 	
@@ -23,14 +24,22 @@ public:
 	virtual void Grab_Implementation(AActor* InteractingActor, USkeletalMeshComponent* ParentTarget, FName BoneName) override;
 	virtual void Throw_Implementation(AActor* InteractingActor, FVector Direction) override;
 	
+	// ISaveableActor
+	virtual void OnActorLoaded_Implementation() override;
+	
 	virtual void FellOutOfWorld(const UDamageType& DmgType) override;
+	
+	void PrepareSaveData();
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
-	UPROPERTY(VisibleAnywhere, Category = "Crate")
+	UPROPERTY(VisibleAnywhere, Category = "Crate|Components")
 	TObjectPtr<UStaticMeshComponent> CrateMesh;
+	
+	UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category = "Crate|Save")
+	FTransform SavedCrateTransform;
 	
 private:
 	FTransform InitialTransform;
