@@ -41,7 +41,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Bridge|Settings")
 	float CloseSpeed = 3.f;
 	UPROPERTY(VisibleAnywhere, Category = "Bridge|Settings")
-	float CurrentPitch = 0.f;
+	float CurrentPitch = 45.f;
 	
 	UPROPERTY(VisibleAnywhere, Category = "Bridge|Components")
 	TObjectPtr<USceneComponent> Root;

@@ -4,6 +4,7 @@
 #include "EndGameTrigger.h"
 
 #include "PlayerCharacter.h"
+#include "PuzzleSaveGameSubsystem.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -34,10 +35,32 @@ void AEndGameTrigger::Tick(float DeltaTime)
 void AEndGameTrigger::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex, bool bFromSweep,const FHitResult& SweepResult)
 {
-	if (APlayerCharacter* Player = Cast<APlayerCharacter>(OtherActor))
+	if (bWasTaked) return;
+	
+	if (APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(OtherActor))
 	{
 		GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Red, "END GAME ! ");
+		
+		FTransform CheckpointTransform = GetActorTransform();
+		CheckpointTransform.SetLocation(GetActorLocation());
+	
+		PlayerCharacter->SetSpawnLocation(CheckpointTransform);
+		
+		bWasTaked = true;
+		
+		if (UGameInstance* GameInstance = GetGameInstance())
+		{
+			if (UPuzzleSaveGameSubsystem* SaveGameInstance = GameInstance->GetSubsystem<UPuzzleSaveGameSubsystem>())
+			{
+				SaveGameInstance->SaveProgress();
+			}
+		}
+		
 		UGameplayStatics::OpenLevel(this, FName(TEXT("MainMenu")), true);
 	}
 }
 
+void AEndGameTrigger::OnActorLoaded_Implementation()
+{
+	
+}

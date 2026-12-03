@@ -29,12 +29,13 @@ private:
 	// UPROPERTY : sans lui, le garbage collector détruirait l'objet
 	UPROPERTY()
 	TObjectPtr<UPuzzleSaveGame> CurrentSave;
-	UPROPERTY()
-	FString CurrentLevelName;
 	// Vrai entre F9 et le moment où le nouveau niveau est prêt : "une sauvegarde attend d'être appliquée"
 	bool bPendingLoad = false;
 	
 	void WriteToDisk();
+	
+	UFUNCTION()
+	FString GetCurrentLevelName();
 	
 	UFUNCTION()
 	void HandleSaveCompleted(const FString& SlotName, const int32 UserIndex, bool bSuccess);
