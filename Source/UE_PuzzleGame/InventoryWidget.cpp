@@ -8,12 +8,14 @@
 void UInventoryWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Spawn Widget");
+	
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, "Try Find Inventory");
 	
 	APlayerController* PlayerController = GetOwningPlayer();
+	AActor* Actor = PlayerController->GetPawn();
 	if (!PlayerController) { return; }
 	
-	UInventoryComponent* InventoryComponent = UInventoryComponent::FindInventory(PlayerController);
+	InventoryComponent = UInventoryComponent::FindInventory(Actor);
 	if (!IsValid(InventoryComponent))
 	{
 		GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Red, "Event not added");
@@ -22,13 +24,11 @@ void UInventoryWidget::NativeConstruct()
 	if (!InventoryComponent->OnInventoryChanged.IsAlreadyBound(this, &UInventoryWidget::OnInventoryChanged))
 	{
 		InventoryComponent->OnInventoryChanged.AddDynamic(this, &UInventoryWidget::OnInventoryChanged);
-		GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Event Added");
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, "Event Added");
 	}
 };
 
-void UInventoryWidget::OnInventoryChanged()
-{
-	
-	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Inventory Changed");
-	
-}
+// void UInventoryWidget::OnInventoryChanged()
+// {
+// 	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, "Inventory Changed");
+// }
