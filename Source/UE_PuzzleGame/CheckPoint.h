@@ -7,6 +7,7 @@
 #include "Components/BoxComponent.h"
 #include "CheckPoint.generated.h"
 
+
 UCLASS()
 class UE_PUZZLEGAME_API ACheckPoint : public AActor
 {

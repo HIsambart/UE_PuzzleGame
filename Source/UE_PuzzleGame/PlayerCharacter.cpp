@@ -9,6 +9,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Grabbable.h"
 #include "Interactable.h"
+#include "PS_Player.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameModeBase.h"
@@ -53,7 +54,7 @@ void APlayerCharacter::BeginPlay()
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
 	
-	SpawnTransform = GetActorTransform();
+	// SpawnTransform = GetActorTransform();
 	
 	if (GetMesh()) { PlayerAnimInstance = Cast<UPlayerAnimInstance>(GetMesh()->GetAnimInstance()); }
 	
@@ -70,6 +71,13 @@ void APlayerCharacter::BeginPlay()
 	
 	Trigger->OnComponentBeginOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerBeginOverlap);
 	Trigger->OnComponentEndOverlap.AddDynamic(this, &APlayerCharacter::OnTriggerEndOverlap);
+}
+
+void APlayerCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+
+	PlayerState = GetPlayerState<APS_Player>();
 }
 
 void APlayerCharacter::Tick(float DeltaTime)
@@ -273,7 +281,7 @@ void APlayerCharacter::Throw()
 
 void APlayerCharacter::SetSpawnLocation(const FTransform& spawnLocation)
 {
-	SpawnTransform = spawnLocation;
+	PlayerState->SpawnTransform = spawnLocation;
 }
 
 void APlayerCharacter::Respawn()
@@ -285,7 +293,7 @@ void APlayerCharacter::Respawn()
 	if (AGameModeBase* GM = World->GetAuthGameMode())
 	{
 		PlayerController->UnPossess();
-		GM->RestartPlayerAtTransform(PlayerController, SpawnTransform);
+		GM->RestartPlayerAtTransform(PlayerController, PlayerState->SpawnTransform);
 		Destroy();
 	}
 }

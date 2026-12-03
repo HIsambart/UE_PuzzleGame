@@ -10,6 +10,7 @@
 #include "PlayerCharacter.generated.h"
 
 
+class APS_Player;
 class UInventoryComponent;
 class UBoxComponent;
 class USpringArmComponent;
@@ -69,8 +70,8 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	bool bIsAiming = false;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Spawn")
-	FTransform SpawnTransform;
+	// UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Spawn")
+	// FTransform SpawnTransform;
 	
 	virtual void BeginPlay() override;
 
@@ -131,6 +132,10 @@ private:
 	TObjectPtr<AActor> GrabTarget;
 	
 	TArray<AActor*> ActorInRange;
+	
+	APS_Player* PlayerState;
+	
+	virtual void PossessedBy(AController* NewController) override;
 	
 	void ToMove(const FInputActionValue& Value);
 	void ToRun(const FInputActionValue& Value);

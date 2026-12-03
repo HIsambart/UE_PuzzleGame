@@ -9,7 +9,8 @@ public class UE_PuzzleGame : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[] { "UMG" });
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] {"EnhancedInput", "Core", "CoreUObject", "Engine", "InputCore", "CableComponent" });
+		PublicDependencyModuleNames.AddRange(new string[] {"EnhancedInput", "Core", "CoreUObject", "Engine", "InputCore", "CableComponent",
+			"JsonUtilities", "Json" });
 		
 
 		// Uncomment if you are using Slate UI

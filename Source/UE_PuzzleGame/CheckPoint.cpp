@@ -2,8 +2,9 @@
 
 
 #include "CheckPoint.h"
-
 #include "PlayerCharacter.h"
+#include "PuzzleSaveGameSubsystem.h"
+
 
 // Sets default values
 ACheckPoint::ACheckPoint()
@@ -31,13 +32,23 @@ void ACheckPoint::Tick(float DeltaTime)
 void ACheckPoint::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AActor* OtherActor,UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex, bool bFromSweep,const FHitResult& SweepResult)
 {
-	if (bWasTaked) {return;}
+	if (bWasTaked) return;
+	
 	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "SetSpawn");
-	APawn* pawn = Cast<APawn>(OtherActor);
-	APlayerCharacter* PlayerController = Cast<APlayerCharacter>(pawn);
-	FTransform PlayerTransform = GetActorTransform();
-	PlayerTransform.SetLocation(GetActorLocation());
-	PlayerController->SetSpawnLocation(PlayerTransform);
+	
+	APawn* Pawn = Cast<APawn>(OtherActor);
+	APlayerCharacter* PlayerController = Cast<APlayerCharacter>(Pawn);
+	
+	FTransform CheckpointTransform = GetActorTransform();
+	CheckpointTransform.SetLocation(GetActorLocation());
+	
+	PlayerController->SetSpawnLocation(CheckpointTransform);
+	
+	if (UPuzzleSaveGameSubsystem* SaveGameInstance = GetGameInstance()->GetSubsystem<UPuzzleSaveGameSubsystem>())
+	{
+		SaveGameInstance->SaveProgress();
+	}
+	
 	bWasTaked = true;
 }
 
