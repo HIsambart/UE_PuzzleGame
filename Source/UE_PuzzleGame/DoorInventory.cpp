@@ -59,7 +59,7 @@ void ADoorInventory::Interact_Implementation(AActor* InteractingActor)
 	{
 		if (ActorInventory->Inventory.Contains(ItemData))
 		{
-			ActorInventory->Inventory.Remove(ItemData);
+			ActorInventory->RemoveKey(ItemData, 1);
 		}
 	}
 	

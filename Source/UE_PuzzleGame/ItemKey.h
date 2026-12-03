@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Interactable.h"
+#include "SaveableActor.h"
 #include "GameFramework/Actor.h"
 #include "ItemKey.generated.h"
 
@@ -12,7 +13,7 @@ class UKeyData;
 class UItemData;
 
 UCLASS()
-class UE_PUZZLEGAME_API AItemKey : public AActor, public IInteractable
+class UE_PUZZLEGAME_API AItemKey : public AActor, public IInteractable, public ISaveableActor
 {
 	GENERATED_BODY()
 	
@@ -23,9 +24,12 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 	
-	//IInteractable
+	// IInteractable
 	virtual void Interact_Implementation(AActor* InteractingActor) override;
 	virtual void SetPromptVisible_Implementation(AActor* InteractingActor, bool IsActive) override;
+	
+	// ISaveable
+	virtual void OnActorLoaded_Implementation() override;
 
 protected:
 	// Called when the game starts or when spawned
@@ -33,6 +37,8 @@ protected:
 	
 	UPROPERTY(EditAnywhere, Category = "ItemKey|Settings")
 	TObjectPtr<UKeyData> KeyData;
+	UPROPERTY(SaveGame, EditAnywhere, Category = "ItemKey|Settings")
+	bool bIsCollected;
 	
 	UPROPERTY(VisibleAnywhere, Category = "ItemKey|Components")
 	TObjectPtr<USceneComponent> Root;

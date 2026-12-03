@@ -87,3 +87,23 @@ USceneComponent* ABridge::GetAttachment_Implementation()
 {
 	return Attachment;
 }
+
+void ABridge::OnActorLoaded_Implementation()
+{
+	if (bIsClose)
+	{
+		if (FirstPartHinge)
+		{
+			FRotator Rot = FirstPartHinge->GetRelativeRotation();
+			Rot.Pitch = CloseAngle;
+			FirstPartHinge->SetRelativeRotation(Rot);
+		}
+
+		if (SecondPartHinge)
+		{
+			FRotator Rot = SecondPartHinge->GetRelativeRotation();
+			Rot.Pitch = CloseAngle;
+			SecondPartHinge->SetRelativeRotation(Rot);
+		}
+	}
+}

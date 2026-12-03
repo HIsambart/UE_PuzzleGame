@@ -4,11 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Activatable.h"
+#include "SaveableActor.h"
 #include "GameFramework/Actor.h"
 #include "Bridge.generated.h"
 
 UCLASS()
-class UE_PUZZLEGAME_API ABridge : public AActor, public IActivatable
+class UE_PUZZLEGAME_API ABridge : public AActor, public IActivatable, public ISaveableActor
 {
 	GENERATED_BODY()
 	
@@ -25,12 +26,15 @@ public:
 	virtual void Invert_Implementation(AActor* InteractingActor) override;
 	virtual bool GetState_Implementation() override;
 	virtual USceneComponent* GetAttachment_Implementation() override;
+	
+	// ISaveableActor
+	virtual void OnActorLoaded_Implementation() override;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;	
 	
-	UPROPERTY(EditAnywhere, Category = "Bridge|Settings")
+	UPROPERTY(SaveGame, EditAnywhere, Category = "Bridge|Settings")
 	bool bIsClose = false;
 	UPROPERTY(EditAnywhere, Category = "Bridge|Settings")
 	float CloseAngle = 0.f;
