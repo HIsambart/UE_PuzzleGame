@@ -35,20 +35,23 @@ void ACheckPoint::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AAct
 	if (bWasTaked) return;
 	
 	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "SetSpawn");
-	
-	APawn* Pawn = Cast<APawn>(OtherActor);
-	APlayerCharacter* PlayerController = Cast<APlayerCharacter>(Pawn);
-	
-	FTransform CheckpointTransform = GetActorTransform();
-	CheckpointTransform.SetLocation(GetActorLocation());
-	
-	PlayerController->SetSpawnLocation(CheckpointTransform);
-	
-	if (UPuzzleSaveGameSubsystem* SaveGameInstance = GetGameInstance()->GetSubsystem<UPuzzleSaveGameSubsystem>())
+
+	if (APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(OtherActor))
 	{
-		SaveGameInstance->SaveProgress();
-	}
+		FTransform CheckpointTransform = GetActorTransform();
+		CheckpointTransform.SetLocation(GetActorLocation());
 	
-	bWasTaked = true;
+		PlayerCharacter->SetSpawnLocation(CheckpointTransform);
+	
+		if (UGameInstance* GameInstance = GetGameInstance())
+		{
+			if (UPuzzleSaveGameSubsystem* SaveGameInstance = GameInstance->GetSubsystem<UPuzzleSaveGameSubsystem>())
+			{
+				SaveGameInstance->SaveProgress();
+			}
+		}
+	
+		bWasTaked = true;
+	}
 }
 

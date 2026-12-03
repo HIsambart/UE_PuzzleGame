@@ -281,7 +281,7 @@ void APlayerCharacter::Throw()
 
 void APlayerCharacter::SetSpawnLocation(const FTransform& spawnLocation)
 {
-	PlayerState->SpawnTransform = spawnLocation;
+	if (PlayerState) PlayerState->SpawnTransform = spawnLocation;
 }
 
 void APlayerCharacter::Respawn()

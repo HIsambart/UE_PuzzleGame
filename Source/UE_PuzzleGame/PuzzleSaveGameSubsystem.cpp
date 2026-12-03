@@ -154,6 +154,14 @@ void UPuzzleSaveGameSubsystem::SaveProgress()
 
 void UPuzzleSaveGameSubsystem::LoadProgress()
 {
+	bPendingLoad = false;
+
+	if (!UGameplayStatics::DoesSaveGameExist(SlotName, UserIndex))
+	{
+		UE_LOGFMT(LogTemp, Log, "LoadProgress : aucun fichier de sauvegarde trouvé sur le disque");
+		return;
+	}
+	
 	// On relit le disque : on veut la dernière sauvegarde, pas l'état en mémoire
 	UPuzzleSaveGame* Loaded = Cast<UPuzzleSaveGame>(
 		UGameplayStatics::LoadGameFromSlot(SlotName, UserIndex));
@@ -180,6 +188,11 @@ void UPuzzleSaveGameSubsystem::LoadProgress()
 void UPuzzleSaveGameSubsystem::ApplyPendingLoad()
 {
 	// if (!bPendingLoad) return 0.0;
+	if (!bPendingLoad || !CurrentSave || !CurrentSave->bHasProgress)
+	{
+		bPendingLoad = false;
+		return;
+	}
 	
 	ApplyLevelState();
 	
@@ -192,6 +205,8 @@ void UPuzzleSaveGameSubsystem::ApplyPendingLoad()
 	APawn* Pawn = PlayerController ? PlayerController->GetPawn() :nullptr;
 	
 	UInventoryComponent::FindInventory(Pawn)->Inventory = CurrentSave->SavedCharacter.PlayerInventory;
+	
+	bPendingLoad = false;
 	
 	// if (APlayerState* PS = MyPlayer->GetPlayerState())
 	// {
