@@ -30,19 +30,7 @@ namespace
 void UPuzzleSaveGameSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
-	CurrentLevelName = UGameplayStatics::GetCurrentLevelName(GetWorld());
 	
-	// 1. Une sauvegarde existe : on la relit
-	if (UGameplayStatics::DoesSaveGameExist(SlotName + CurrentLevelName, UserIndex))
-	{
-		CurrentSave = Cast<UPuzzleSaveGame>(UGameplayStatics::LoadGameFromSlot(SlotName + CurrentLevelName, UserIndex));
-	}
-	
-	// 2. Pas de sauvegarde, ou fichier illisible : on part d'une sauvegarde vide
-	if (!CurrentSave)
-	{
-		CurrentSave = Cast<UPuzzleSaveGame>(UGameplayStatics::CreateSaveGameObject(UPuzzleSaveGame::StaticClass()));
-	}
 }
 
 void UPuzzleSaveGameSubsystem::WriteToDisk()
@@ -50,7 +38,13 @@ void UPuzzleSaveGameSubsystem::WriteToDisk()
 	FAsyncSaveGameToSlotDelegate SavedDelegate;
 	SavedDelegate.BindUObject(this, &UPuzzleSaveGameSubsystem::HandleSaveCompleted);
 
-	UGameplayStatics::AsyncSaveGameToSlot(CurrentSave, SlotName + CurrentLevelName, UserIndex, SavedDelegate);
+	UGameplayStatics::AsyncSaveGameToSlot(CurrentSave, SlotName + GetCurrentLevelName(), UserIndex, SavedDelegate);
+}
+
+FString UPuzzleSaveGameSubsystem::GetCurrentLevelName()
+{
+	FString LevelName = UGameplayStatics::GetCurrentLevelName(GetWorld());
+	return LevelName;
 }
 
 void UPuzzleSaveGameSubsystem::HandleSaveCompleted(const FString& InSlotName, const int32 InUserIndex, bool bSuccess)
@@ -77,6 +71,11 @@ void UPuzzleSaveGameSubsystem::HandleSaveCompleted(const FString& InSlotName, co
 
 void UPuzzleSaveGameSubsystem::SaveProgress()
 {
+	if (!CurrentSave)
+	{
+		CurrentSave = Cast<UPuzzleSaveGame>(UGameplayStatics::CreateSaveGameObject(UPuzzleSaveGame::StaticClass()));
+	}
+	
 	// 1. Retrouver le joueur : le monde, puis son PlayerController, puis le pawn qu'il contrôle.
 	// La forme "A ? B : nullptr" : si A est nul, on obtient nullptr au lieu de planter.
 	UWorld* World = GetWorld();
@@ -114,7 +113,7 @@ void UPuzzleSaveGameSubsystem::LoadProgress()
 {
 	bPendingLoad = false;
 
-	if (!UGameplayStatics::DoesSaveGameExist(SlotName + CurrentLevelName, UserIndex))
+	if (!UGameplayStatics::DoesSaveGameExist(SlotName + GetCurrentLevelName(), UserIndex))
 	{
 		UE_LOGFMT(LogTemp, Log, "LoadProgress : aucun fichier de sauvegarde trouvé sur le disque");
 		return;
@@ -122,7 +121,7 @@ void UPuzzleSaveGameSubsystem::LoadProgress()
 	
 	// On relit le disque : on veut la dernière sauvegarde, pas l'état en mémoire
 	UPuzzleSaveGame* Loaded = Cast<UPuzzleSaveGame>(
-		UGameplayStatics::LoadGameFromSlot(SlotName + CurrentLevelName, UserIndex));
+		UGameplayStatics::LoadGameFromSlot(SlotName + GetCurrentLevelName(), UserIndex));
 	
 	// Pas de fichier, fichier illisible, ou seulement un record sans partie en cours
 	if (!Loaded || !Loaded->bHasProgress)
