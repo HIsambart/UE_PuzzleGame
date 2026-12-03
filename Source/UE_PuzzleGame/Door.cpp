@@ -72,3 +72,8 @@ USceneComponent* ADoor::GetAttachment_Implementation()
 {
 	return Attachment;
 }
+
+void ADoor::OnActorLoaded_Implementation()
+{
+	
+}

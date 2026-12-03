@@ -4,11 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Activatable.h"
+#include "SaveableActor.h"
 #include "GameFramework/Actor.h"
 #include "Door.generated.h"
 
 UCLASS()
-class UE_PUZZLEGAME_API ADoor : public AActor, public IActivatable
+class UE_PUZZLEGAME_API ADoor : public AActor, public IActivatable, public ISaveableActor
 {
 	GENERATED_BODY()
 	
@@ -25,6 +26,9 @@ public:
 	virtual void Invert_Implementation(AActor* InteractingActor) override;
 	virtual bool GetState_Implementation() override;
 	virtual USceneComponent* GetAttachment_Implementation() override;
+	
+	// ISaveableActor
+	virtual void OnActorLoaded_Implementation() override;
 
 protected:
 	// Called when the game starts or when spawned

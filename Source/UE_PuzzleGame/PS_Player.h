@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "InputMappingContext.h"
 #include "GameFramework/PlayerState.h"
 #include "PS_Player.generated.h"
 
@@ -19,8 +18,11 @@ class UE_PUZZLEGAME_API APS_Player : public APlayerState
 
 public:
 	APS_Player();
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "PlayerState|Spawn")
+	FTransform SpawnTransform;
 
 private:
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "InventoryComponent", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "PlayerState|InventoryComponent", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UInventoryComponent> InventoryComponent;
 };

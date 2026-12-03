@@ -14,4 +14,6 @@ class UE_PUZZLEGAME_API APuzzleGameModeBase : public AGameModeBase
 {
 	GENERATED_BODY()
 	
+public:
+	virtual void StartPlay() override;
 };

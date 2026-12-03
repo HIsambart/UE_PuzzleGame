@@ -54,6 +54,16 @@ void ACrate::Throw_Implementation(AActor* InteractingActor, FVector Direction)
 	CrateMesh->AddImpulse(Direction, NAME_None, true);
 }
 
+void ACrate::OnActorLoaded_Implementation()
+{
+	SetActorTransform(SavedCrateTransform, false, nullptr, ETeleportType::TeleportPhysics);
+}
+
+void ACrate::PrepareSaveData()
+{
+	SavedCrateTransform = GetActorTransform();
+}
+
 void ACrate::OnMeshHit(UPrimitiveComponent* HitComponent, AActor* OtherActor,
 UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
