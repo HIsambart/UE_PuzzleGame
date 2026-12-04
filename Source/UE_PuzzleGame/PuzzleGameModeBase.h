@@ -16,4 +16,17 @@ class UE_PUZZLEGAME_API APuzzleGameModeBase : public AGameModeBase
 	
 public:
 	virtual void StartPlay() override;
+	
+	UFUNCTION(BlueprintImplementableEvent)
+	void PauseTheGame();
+	
+	UFUNCTION(BlueprintImplementableEvent)
+	void ResumeTheGame();
+	
+	UFUNCTION(BlueprintImplementableEvent,BlueprintCallable)
+	void PauseSwitch();
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Inventory")
+	bool bIsPaused = false;
+	
 };

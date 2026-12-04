@@ -3,7 +3,10 @@
 
 #include "PC_PlayerController.h"
 #include "EnhancedInputComponent.h"
+#include "GameFramework/GameModeBase.h"
 #include "EnhancedInputSubsystems.h"
+#include "PuzzleGameModeBase.h"
+
 
 void APC_PlayerController::BeginPlay()
 {
@@ -24,6 +27,19 @@ void APC_PlayerController::BeginPlay()
 	(GetLocalPlayer()))
 	{
 		Subsystem->AddMappingContext(DefaultMappingContext, 0);
+	}
+}
+
+void APC_PlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent);
+	APuzzleGameModeBase* GameMode = Cast<APuzzleGameModeBase>(GetWorld()->GetAuthGameMode());
+
+	if (Input && GameMode)
+	{
+		Input->BindAction(IaPause, ETriggerEvent::Triggered, GameMode, &APuzzleGameModeBase::PauseSwitch);
 	}
 }
 
