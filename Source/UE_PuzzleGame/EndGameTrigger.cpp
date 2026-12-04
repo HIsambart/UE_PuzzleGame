@@ -2,11 +2,8 @@
 
 
 #include "EndGameTrigger.h"
-
 #include "PlayerCharacter.h"
 #include "PuzzleSaveGameSubsystem.h"
-#include "GameFramework/Character.h"
-#include "Kismet/GameplayStatics.h"
 
 
 // Sets default values
@@ -22,8 +19,8 @@ AEndGameTrigger::AEndGameTrigger()
 void AEndGameTrigger::BeginPlay()
 {
 	Super::BeginPlay();
+	
 	CollisionComp->OnComponentBeginOverlap.AddDynamic(this, &AEndGameTrigger::OnTriggerBeginOverlap);
-
 }
 
 // Called every frame
@@ -55,8 +52,6 @@ void AEndGameTrigger::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,
 				SaveGameInstance->SaveProgress();
 			}
 		}
-		
-		UGameplayStatics::OpenLevel(this, FName(TEXT("MainMenu")), true);
 	}
 }
 
