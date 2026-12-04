@@ -25,6 +25,7 @@ public:
 	void ApplyPendingLoad();
 	void SaveLevelState();
 	void ApplyLevelState();
+	UFUNCTION(BlueprintCallable, Category = "PuzzleSaveGameSubsystem")
 	void DeleteSave();
 	void ConvertSave();
 	
