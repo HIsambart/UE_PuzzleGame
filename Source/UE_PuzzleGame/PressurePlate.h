@@ -11,6 +11,7 @@ class UBoxComponent;
 class UStaticMeshComponent;
 class ADoorHandler;
 
+
 UCLASS()
 class UE_PUZZLEGAME_API APressurePlate : public AActor
 {

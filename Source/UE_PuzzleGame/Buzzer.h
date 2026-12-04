@@ -11,6 +11,7 @@ class UWidgetComponent;
 class UCableComponent;
 class IActivatable;
 
+
 UCLASS()
 class UE_PUZZLEGAME_API ABuzzer : public AActor, public IInteractable
 {

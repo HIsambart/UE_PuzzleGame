@@ -8,6 +8,7 @@
 #include "GameFramework/Actor.h"
 #include "Door.generated.h"
 
+
 UCLASS()
 class UE_PUZZLEGAME_API ADoor : public AActor, public IActivatable, public ISaveableActor
 {

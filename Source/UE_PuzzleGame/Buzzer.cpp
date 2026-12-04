@@ -8,6 +8,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 
+
 // Sets default values
 ABuzzer::ABuzzer()
 {
@@ -37,7 +38,6 @@ void ABuzzer::BeginPlay()
 	Super::BeginPlay();
 	
 	MaterialCableMesh = CableComp->CreateDynamicMaterialInstance(0, CableComp->GetMaterial(0));
-
 }
 
 // Called every frame
@@ -62,6 +62,8 @@ void ABuzzer::Tick(float DeltaTime)
 		
 		const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());
 		CableComp->CableLength = Distance * .75f;
+		
+		if (MaterialCableMesh) MaterialCableMesh->SetScalarParameterValue(FName("Cable_Length"), Distance * .75f);
 	}
 	
 	// Widget Look at Camera

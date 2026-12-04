@@ -77,6 +77,8 @@ void APressurePlate::Tick(float DeltaTime)
 		const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());
 		CableComp->CableLength = Distance * .75f;
 		
+		if (MaterialCableMesh) MaterialCableMesh->SetScalarParameterValue(FName("Cable_Length"), Distance * .75f);
+		
 		if (bIsPressed)
 		{
 			if (!ActivatableInterface->GetState_Implementation())
