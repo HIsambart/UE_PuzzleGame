@@ -231,6 +231,14 @@ void UPuzzleSaveGameSubsystem::ApplyLevelState()
 	}
 }
 
+void UPuzzleSaveGameSubsystem::DeleteSave()
+{
+	if (UGameplayStatics::DoesSaveGameExist(SlotName + GetCurrentLevelName(), UserIndex))
+	{
+		UGameplayStatics::DeleteGameInSlot(SlotName + GetCurrentLevelName(), UserIndex);
+	}
+}
+
 void UPuzzleSaveGameSubsystem::ConvertSave()
 {
 	FString JsonString;
@@ -243,5 +251,3 @@ void UPuzzleSaveGameSubsystem::ConvertSave()
 	GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Green,
 	   FString::Printf(TEXT("CONVERT SAVE PROGESS : %s"), *FilePath));
 }
-
-

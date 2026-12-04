@@ -23,6 +23,7 @@ public:
 	void ApplyPendingLoad();
 	void SaveLevelState();
 	void ApplyLevelState();
+	void DeleteSave();
 	void ConvertSave();
 	
 private:
