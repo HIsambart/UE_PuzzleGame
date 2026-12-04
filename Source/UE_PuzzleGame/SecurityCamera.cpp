@@ -2,7 +2,6 @@
 
 
 #include "SecurityCamera.h"
-
 #include "PlayerCharacter.h"
 #include "GameFramework/Character.h"
 

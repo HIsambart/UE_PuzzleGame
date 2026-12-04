@@ -8,12 +8,13 @@
 #include "GameFramework/Actor.h"
 #include "Crate.generated.h"
 
+
 UCLASS()
 class UE_PUZZLEGAME_API ACrate : public AActor, public IGrabbable, public ISaveableActor
 {
 	GENERATED_BODY()
 	
-public:	
+public:
 	// Sets default values for this actor's properties
 	ACrate();
 	

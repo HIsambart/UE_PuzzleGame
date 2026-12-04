@@ -34,5 +34,4 @@ public:
 	
 	// Trouve l'inventaire d'un acteur, où qu'il soit rangé (voir 2.2)
 	static UInventoryComponent* FindInventory(const AActor* Actor);
-	
 };
