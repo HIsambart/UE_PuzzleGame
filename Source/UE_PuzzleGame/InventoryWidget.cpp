@@ -26,9 +26,4 @@ void UInventoryWidget::NativeConstruct()
 		InventoryComponent->OnInventoryChanged.AddDynamic(this, &UInventoryWidget::OnInventoryChanged);
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, "Event Added");
 	}
-};
-
-// void UInventoryWidget::OnInventoryChanged()
-// {
-// 	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, "Inventory Changed");
-// }
+}

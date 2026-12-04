@@ -2,14 +2,12 @@
 
 #pragma once
 
-#include "Camera/CameraComponent.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "InputActionValue.h"
-#include "PlayerAnimInstance.h"
 #include "PlayerCharacter.generated.h"
 
-
+class UPlayerAnimInstance;
+struct FInputActionValue;
 class APS_Player;
 class UInventoryComponent;
 class UBoxComponent;
@@ -17,6 +15,7 @@ class USpringArmComponent;
 class UCameraComponent;
 class UInputMappingContext;
 class UInputAction;
+
 
 UCLASS()
 class UE_PUZZLEGAME_API APlayerCharacter : public ACharacter
@@ -63,26 +62,18 @@ public:
 	UFUNCTION()
 	void Respawn();
 	
-	//UFUNCTION()
-	//void OnEndJumpMoment(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPayload);
-	
 protected:
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	bool bIsAiming = false;
 	
-	// UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Spawn")
-	// FTransform SpawnTransform;
-	
 	virtual void BeginPlay() override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Camera")
-	USpringArmComponent* SpringArm;
+	TObjectPtr<USpringArmComponent> SpringArm;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PlayerCharacter|Camera")
-	UCameraComponent* Camera;
+	TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY(VisibleAnywhere, Category = "PlayerCharacter|Camera")
 	TObjectPtr<UBoxComponent> Trigger;
-	// UPROPERTY(VisibleAnywhere, Category = "PlayerCharacter|Camera")
-	// TObjectPtr<UInventoryComponent> InventoryComponent;
 	
 	// INPUT
 	UPROPERTY(EditAnywhere, blueprintReadOnly, Category = "PlayerCharacter|InputAction")
@@ -133,7 +124,7 @@ private:
 	
 	TArray<AActor*> ActorInRange;
 	
-	APS_Player* PlayerState;
+	TObjectPtr<APS_Player> PlayerState;
 	
 	virtual void PossessedBy(AController* NewController) override;
 	

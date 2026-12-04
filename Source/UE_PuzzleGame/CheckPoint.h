@@ -5,8 +5,9 @@
 #include "CoreMinimal.h"
 #include "SaveableActor.h"
 #include "GameFramework/Actor.h"
-#include "Components/BoxComponent.h"
 #include "CheckPoint.generated.h"
+
+class UBoxComponent;
 
 
 UCLASS()
@@ -29,7 +30,7 @@ protected:
 	virtual void BeginPlay() override;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Trigger")
-	UBoxComponent* CollisionComp;
+	TObjectPtr<UBoxComponent> CollisionComp;
 	UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category = "Trigger")
 	bool bWasTaked = false;
 	

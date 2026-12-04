@@ -4,6 +4,7 @@
 #include "CheckPoint.h"
 #include "PlayerCharacter.h"
 #include "PuzzleSaveGameSubsystem.h"
+#include "Components/BoxComponent.h"
 
 
 // Sets default values

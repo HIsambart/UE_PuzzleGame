@@ -2,12 +2,13 @@
 
 #pragma once
 
-class ACharacter;
-class UCharacterMovementComponent;
-
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
 #include "PlayerAnimInstance.generated.h"
+
+class UCharacterMovementComponent;
+class ACharacter;
+
 
 /**
  * 

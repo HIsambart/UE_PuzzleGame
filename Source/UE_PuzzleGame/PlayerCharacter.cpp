@@ -1,7 +1,5 @@
+
 #include "PlayerCharacter.h"
-
-#include <string>
-
 #include "Camera/CameraComponent.h"
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -9,12 +7,14 @@
 #include "EnhancedInputSubsystems.h"
 #include "Grabbable.h"
 #include "Interactable.h"
+#include "PlayerAnimInstance.h"
 #include "PS_Player.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameModeBase.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/GameplayStaticsTypes.h"
+
 
 APlayerCharacter::APlayerCharacter()
 {
@@ -40,8 +40,6 @@ APlayerCharacter::APlayerCharacter()
 	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
-	
-	//InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
 }
 
 void APlayerCharacter::BeginPlay()
@@ -53,8 +51,6 @@ void APlayerCharacter::BeginPlay()
 	GetCharacterMovement()->JumpZVelocity = JumpZVelocity;
 	JumpMaxHoldTime = 0.3f;
 	GetCharacterMovement()->GravityScale = GravityScale;
-	
-	// SpawnTransform = GetActorTransform();
 	
 	if (GetMesh()) { PlayerAnimInstance = Cast<UPlayerAnimInstance>(GetMesh()->GetAnimInstance()); }
 	
