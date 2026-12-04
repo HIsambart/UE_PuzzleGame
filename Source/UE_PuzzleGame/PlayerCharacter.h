@@ -8,7 +8,7 @@
 
 class UPlayerAnimInstance;
 struct FInputActionValue;
-class APS_Player;
+class APuzzlePlayerState;
 class UInventoryComponent;
 class UBoxComponent;
 class USpringArmComponent;
@@ -124,7 +124,7 @@ private:
 	
 	TArray<AActor*> ActorInRange;
 	
-	TObjectPtr<APS_Player> PlayerState;
+	TObjectPtr<APuzzlePlayerState> PlayerState;
 	
 	virtual void PossessedBy(AController* NewController) override;
 	

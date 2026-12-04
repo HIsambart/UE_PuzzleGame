@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerState.h"
-#include "PS_Player.generated.h"
+#include "PuzzlePlayerState.generated.h"
 
 class UInventoryComponent;
 
@@ -13,12 +13,12 @@ class UInventoryComponent;
  * 
  */
 UCLASS()
-class UE_PUZZLEGAME_API APS_Player : public APlayerState
+class UE_PUZZLEGAME_API APuzzlePlayerState : public APlayerState
 {
 	GENERATED_BODY()
 
 public:
-	APS_Player();
+	APuzzlePlayerState();
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "PlayerState|Spawn")
 	FTransform SpawnTransform;

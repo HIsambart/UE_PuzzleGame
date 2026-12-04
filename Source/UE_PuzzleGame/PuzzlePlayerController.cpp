@@ -1,14 +1,14 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "PC_PlayerController.h"
+#include "PuzzlePlayerController.h"
 #include "EnhancedInputComponent.h"
 #include "GameFramework/GameModeBase.h"
 #include "EnhancedInputSubsystems.h"
 #include "PuzzleGameModeBase.h"
 
 
-void APC_PlayerController::BeginPlay()
+void APuzzlePlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 	
@@ -30,7 +30,7 @@ void APC_PlayerController::BeginPlay()
 	}
 }
 
-void APC_PlayerController::SetupInputComponent()
+void APuzzlePlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
 
@@ -42,18 +42,3 @@ void APC_PlayerController::SetupInputComponent()
 		Input->BindAction(IaPause, ETriggerEvent::Triggered, GameMode, &APuzzleGameModeBase::PauseSwitch);
 	}
 }
-
-// void APC_PlayerController::SetupInputComponent()
-// {
-// 	Super::SetupInputComponent();
-// 	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent);
-// 	if (!Input)
-// 	{
-// 		UE_LOGFMT(LogTemp, Error, "{0} : pasd'EnhancedInputComponent", GetName());
-// 		return;
-// 	}
-// 	else
-// 	{
-// 		UE_LOGFMT(LogTemp, Error, "{0} : QuickSaveAction nonassignée", GetName());
-// 	}
-// }

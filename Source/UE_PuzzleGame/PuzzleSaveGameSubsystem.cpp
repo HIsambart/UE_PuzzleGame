@@ -8,7 +8,7 @@
 #include "InventoryComponent.h"
 #include "EngineUtils.h"
 #include "JsonObjectConverter.h"
-#include "PS_Player.h"
+#include "PuzzlePlayerState.h"
 #include "SaveableActor.h"
 #include "GameFramework/Character.h"
 #include "Serialization/MemoryWriter.h"
@@ -80,7 +80,7 @@ void UPuzzleSaveGameSubsystem::SaveProgress()
 	UWorld* World = GetWorld();
 	APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
 	APawn* Pawn = PlayerController ? PlayerController->GetPawn() :nullptr;
-	APS_Player* PlayerState = Pawn ? Cast<APS_Player>(Pawn->GetPlayerState()) :nullptr;
+	APuzzlePlayerState* PlayerState = Pawn ? Cast<APuzzlePlayerState>(Pawn->GetPlayerState()) :nullptr;
 	
 	if (!Pawn)
 	{
@@ -154,7 +154,7 @@ void UPuzzleSaveGameSubsystem::ApplyPendingLoad()
 	UWorld* World = GetWorld();
 	APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
 	APawn* Pawn = PlayerController ? PlayerController->GetPawn() :nullptr;
-	APS_Player* PlayerState = Pawn ? Cast<APS_Player>(Pawn->GetPlayerState()) :nullptr;
+	APuzzlePlayerState* PlayerState = Pawn ? Cast<APuzzlePlayerState>(Pawn->GetPlayerState()) :nullptr;
 	
 	PlayerState->SpawnTransform = CurrentSave->SavedCharacter.PlayerSpawnTransform;
 	

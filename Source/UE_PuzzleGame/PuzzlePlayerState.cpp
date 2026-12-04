@@ -1,11 +1,11 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "PS_Player.h"
+#include "PuzzlePlayerState.h"
 #include "InventoryComponent.h"
 
 
-APS_Player::APS_Player()
+APuzzlePlayerState::APuzzlePlayerState()
 {
 	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
 }

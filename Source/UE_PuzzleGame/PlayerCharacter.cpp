@@ -8,7 +8,7 @@
 #include "Grabbable.h"
 #include "Interactable.h"
 #include "PlayerAnimInstance.h"
-#include "PS_Player.h"
+#include "PuzzlePlayerState.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameModeBase.h"
@@ -73,7 +73,7 @@ void APlayerCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 
-	PlayerState = GetPlayerState<APS_Player>();
+	PlayerState = GetPlayerState<APuzzlePlayerState>();
 }
 
 void APlayerCharacter::Tick(float DeltaTime)

@@ -3,16 +3,18 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "InputMappingContext.h"
 #include "GameFramework/PlayerController.h"
-#include "PC_PlayerController.generated.h"
+#include "PuzzlePlayerController.generated.h"
+
+class UInputAction;
+class UInputMappingContext;
 
 
 /**
  * 
  */
 UCLASS()
-class UE_PUZZLEGAME_API APC_PlayerController : public APlayerController
+class UE_PUZZLEGAME_API APuzzlePlayerController : public APlayerController
 {
 	GENERATED_BODY()
 public:
