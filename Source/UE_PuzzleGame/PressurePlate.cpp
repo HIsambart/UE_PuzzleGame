@@ -61,29 +61,31 @@ void APressurePlate::Tick(float DeltaTime)
 	
 	if (ActivatableTarget)
 	{
-		IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget);
-		AttachCableEndToActor(ActivatableTarget, 
+		if (IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget))
+		{
+			AttachCableEndToActor(ActivatableTarget, 
 			ActivatableInterface->GetAttachment_Implementation()->GetFName());
 		
-		if (ActivatableInterface->GetState_Implementation())
-		{
-			if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsActive);
-		}
-		else
-		{
-			if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsDisable);
-		}
-		
-		const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());
-		CableComp->CableLength = Distance * .75f;
-		
-		if (MaterialCableMesh) MaterialCableMesh->SetScalarParameterValue(FName("Cable_Length"), Distance * .75f);
-		
-		if (bIsPressed)
-		{
-			if (!ActivatableInterface->GetState_Implementation())
+			if (ActivatableInterface->GetState_Implementation())
 			{
-				ActivatableInterface->Activate_Implementation(this);
+				if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsActive);
+			}
+			else
+			{
+				if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsDisable);
+			}
+		
+			const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());
+			CableComp->CableLength = Distance * .75f;
+		
+			if (MaterialCableMesh) MaterialCableMesh->SetScalarParameterValue(FName("Cable_Length"), Distance * .75f);
+			
+			if (bIsPressed)
+			{
+				if (!ActivatableInterface->GetState_Implementation())
+				{
+					ActivatableInterface->Activate_Implementation(this);
+				}
 			}
 		}
 	}

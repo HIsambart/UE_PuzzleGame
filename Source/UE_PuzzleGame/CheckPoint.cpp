@@ -35,8 +35,6 @@ void ACheckPoint::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,AAct
 {
 	if (bWasTaked) return;
 	
-	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "SetSpawn");
-
 	if (APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(OtherActor))
 	{
 		FTransform CheckpointTransform = GetActorTransform();

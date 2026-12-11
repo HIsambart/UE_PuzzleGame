@@ -122,8 +122,6 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 	if (UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Blue, "Initializ input");
-
 		Input->BindAction(IaMove, ETriggerEvent::Triggered, this, &APlayerCharacter::ToMove);
 		Input->BindAction(IaRun, ETriggerEvent::Triggered, this, &APlayerCharacter::ToRun);
 		Input->BindAction(IaJump, ETriggerEvent::Triggered, this, &APlayerCharacter::ToJump);
@@ -137,7 +135,6 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 void APlayerCharacter::ToMove(const FInputActionValue& Value)
 {
 	if (bIsJumping) return;
-	GEngine->AddOnScreenDebugMessage(1, 1.0f, FColor::Yellow, "Move");
 	
 	const FVector2D Move = Value.Get<FVector2D>();
 
@@ -162,14 +159,10 @@ void APlayerCharacter::ToRun(const FInputActionValue& Value)
 	{
 		if (isRunning)
 		{
-			GEngine->AddOnScreenDebugMessage(2, 1.0f, FColor::Yellow, "Start Running");
-			
 			GetCharacterMovement()->MaxWalkSpeed = RunSpeed;
 		}
 		else
 		{
-			GEngine->AddOnScreenDebugMessage(2, 1.0f, FColor::Yellow, "Stop Running");
-			
 			GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 		}
 	}
@@ -177,8 +170,6 @@ void APlayerCharacter::ToRun(const FInputActionValue& Value)
 
 void APlayerCharacter::ToJump(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(3, 1.0f, FColor::Yellow, "Jump");
-	
 	if (!bIsJumping)
 	{
 		PlayAnimMontage(JumpMontage);
@@ -206,8 +197,6 @@ void APlayerCharacter::Landed(const FHitResult& Hit)
 
 void APlayerCharacter::ToInteract(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(4, 1.0f, FColor::Yellow, "Interact");
-	
 	AActor* ClosestActor = GetClosestInteractableActor();
 	
 	if (IInteractable* ActorInteractable = Cast<IInteractable>(ClosestActor))
@@ -236,10 +225,8 @@ void APlayerCharacter::OnGrabMomentNotify(FName NotifyName, const FBranchingPoin
 	
     if (NotifyName == FName("GrabMoment"))
     {
-    	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, "Grab");
     	FHitResult hit;
     	TraceFromCamera(1000,hit);
-    	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Black, hit.Location.ToString());
 	
     	AActor* HitActor = hit.GetActor();
     	if (IGrabbable* Grabbable = Cast<IGrabbable>(HitActor) )
@@ -305,8 +292,6 @@ void APlayerCharacter::Respawn()
 
 void APlayerCharacter::FellOutOfWorld(const class UDamageType& dmgType)
 {
-	GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Yellow, "Respawn");
-
 	Respawn();
 };
 
@@ -329,14 +314,12 @@ void APlayerCharacter::ToAim(const FInputActionValue& Value)
 	
 	if (bIsAiming)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, "Aim");
 		GetCharacterMovement()->bOrientRotationToMovement = false;
 		bUseControllerRotationYaw = true;
 		
 	}
 	else
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, "StopAim");
 		GetCharacterMovement()->bOrientRotationToMovement = true;
 		bUseControllerRotationYaw = false;
 	}
@@ -344,7 +327,6 @@ void APlayerCharacter::ToAim(const FInputActionValue& Value)
 
 void APlayerCharacter::ToLook(const FInputActionValue& value)
 {
-	GEngine->AddOnScreenDebugMessage(6, 1.0f, FColor::Yellow, "Look");
 	const FVector2D LookAxisVector = value.Get<FVector2D>();
 	if (Controller)
 	{
@@ -374,8 +356,6 @@ bool APlayerCharacter::TraceFromCamera(float Range, FHitResult& OutHit)
 void APlayerCharacter::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	GEngine->AddOnScreenDebugMessage(1, 1.0f, FColor::Yellow, "TriggerActorIn");
-	
 	TriggerActors.Add(OtherActor);
 	
 	if (IInteractable* ActorInteractable = Cast<IInteractable>(OtherActor))
@@ -387,8 +367,6 @@ UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHi
 void APlayerCharacter::OnTriggerEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	GEngine->AddOnScreenDebugMessage(1, 1.0f, FColor::Yellow, "TriggerActorOut");
-	
 	if (TriggerActors.Contains(OtherActor))
 	{
 		TriggerActors.Remove(OtherActor);

@@ -47,23 +47,24 @@ void ABuzzer::Tick(float DeltaTime)
 
 	if (ActivatableTarget)
 	{
-		IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget);
-		AttachCableEndToActor(ActivatableTarget, 
-			ActivatableInterface->GetAttachment_Implementation()->GetFName());
-		
-		if (ActivatableInterface->GetState_Implementation())
+		if (IActivatable* ActivatableInterface = Cast<IActivatable>(ActivatableTarget))
 		{
-			if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsActive);
-		}
-		else
-		{
-			if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsDisable);
-		}
+			AttachCableEndToActor(ActivatableTarget, ActivatableInterface->GetAttachment_Implementation()->GetFName());
 		
-		const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());
-		CableComp->CableLength = Distance * .75f;
+			if (ActivatableInterface->GetState_Implementation())
+			{
+				if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsActive);
+			}
+			else
+			{
+				if (MaterialCableMesh) MaterialCableMesh->SetVectorParameterValue(FName("Base_Color"), ColorTargetIsDisable);
+			}
 		
-		if (MaterialCableMesh) MaterialCableMesh->SetScalarParameterValue(FName("Cable_Length"), Distance * .75f);
+			const float Distance = FVector::Dist(CableComp->GetComponentLocation(), ActivatableInterface->GetAttachment_Implementation()->GetComponentLocation());
+			CableComp->CableLength = Distance * .75f;
+		
+			if (MaterialCableMesh) MaterialCableMesh->SetScalarParameterValue(FName("Cable_Length"), Distance * .75f);
+		}
 	}
 	
 	// Widget Look at Camera

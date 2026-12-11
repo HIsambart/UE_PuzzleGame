@@ -74,13 +74,15 @@ void UPuzzleSaveGameSubsystem::SaveProgress()
 	{
 		CurrentSave = Cast<UPuzzleSaveGame>(UGameplayStatics::CreateSaveGameObject(UPuzzleSaveGame::StaticClass()));
 	}
+
+	if (!CurrentSave) return;
 	
 	// 1. Retrouver le joueur : le monde, puis son PlayerController, puis le pawn qu'il contrôle.
 	// La forme "A ? B : nullptr" : si A est nul, on obtient nullptr au lieu de planter.
 	UWorld* World = GetWorld();
 	APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
-	APawn* Pawn = PlayerController ? PlayerController->GetPawn() :nullptr;
-	APuzzlePlayerState* PlayerState = Pawn ? Cast<APuzzlePlayerState>(Pawn->GetPlayerState()) :nullptr;
+	APawn* Pawn = PlayerController ? PlayerController->GetPawn() : nullptr;
+	APuzzlePlayerState* PlayerState = Pawn ? Cast<APuzzlePlayerState>(Pawn->GetPlayerState()) : nullptr;
 	
 	if (!Pawn)
 	{

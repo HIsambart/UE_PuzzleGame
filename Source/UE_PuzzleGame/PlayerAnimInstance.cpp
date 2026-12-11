@@ -8,9 +8,7 @@ void UPlayerAnimInstance::NativeInitializeAnimation()
 {
 	Super::NativeInitializeAnimation();
 	
-	PlayerCharacter = Cast<ACharacter>(TryGetPawnOwner());
-	
-	if (PlayerCharacter)
+	if (PlayerCharacter = Cast<ACharacter>(TryGetPawnOwner()))
 	{
 		MovementComponent = PlayerCharacter->GetCharacterMovement();
 	}

@@ -36,8 +36,6 @@ void AEndGameTrigger::OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComp,
 	
 	if (APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(OtherActor))
 	{
-		GEngine->AddOnScreenDebugMessage(4, 5.0f, FColor::Red, "END GAME ! ");
-		
 		FTransform CheckpointTransform = GetActorTransform();
 		CheckpointTransform.SetLocation(GetActorLocation());
 	
