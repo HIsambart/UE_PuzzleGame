@@ -286,6 +286,15 @@ void APlayerCharacter::Respawn()
 	AController* PlayerController = GetController();
 	if (!World || !PlayerController){ return; }
 
+	if (GrabTarget)
+	{
+		if (IGrabbable* Grabbable = Cast<IGrabbable>(GrabTarget))
+		{
+			Grabbable->Throw_Implementation(GrabTarget, (Camera->GetForwardVector() + FVector::UpVector * .5f) * 0.f);
+			bHaveGrabbableObject = false;
+		}
+	}
+
 	if (AGameModeBase* GM = World->GetAuthGameMode())
 	{
 		PlayerController->UnPossess();
